@@ -65,6 +65,7 @@ import com.monosubs.app.ui.navigation.monoPopExit
 import com.monosubs.app.ui.screens.home.HomeScreen
 import com.monosubs.app.ui.screens.onboarding.OnboardingScreen
 import com.monosubs.app.ui.screens.settings.ExchangeRatesScreen
+import com.monosubs.app.ui.screens.stats.StatsScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionsScreen
@@ -140,7 +141,7 @@ fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
                 }
                 composable<Stats> {
                     Box(Modifier.padding(bottom = barHeight)) {
-                        PlaceholderScreen(stringResource(R.string.stats_title), stringResource(R.string.placeholder_message), MonoMood.ANALYZING)
+                        StatsScreen(onOpenRates = { navController.navigate(ExchangeRates) })
                     }
                 }
                 composable<Settings> {

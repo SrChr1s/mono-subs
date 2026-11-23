@@ -89,6 +89,22 @@
     <string name="home_empty_title">Todavía no cargaste suscripciones</string>
     <string name="home_empty_message">Agregá la primera y te muestro cuánto te cuestan por mes y por año.</string>
 
+    <!-- Estadísticas -->
+    <string name="stats_paid_title">Pagaste en %1$d meses</string>
+    <string name="stats_by_month">Por mes</string>
+    <string name="stats_by_month_hint">Las barras tenues son lo que se cobra en los próximos meses. Todo se convierte con las cotizaciones actuales.</string>
+    <string name="chart_average">prom.</string>
+    <string name="chart_max">Mes más alto</string>
+    <string name="stats_by_category">Pagado por categoría</string>
+    <string name="stats_savings_title">Lo que ya no pagás</string>
+    <plurals name="stats_savings_message">
+        <item quantity="one">Diste de baja %1$d suscripción: ahorrás %2$s por mes (≈ %3$s al año).</item>
+        <item quantity="other">Diste de baja %1$d suscripciones: ahorrás %2$s por mes (≈ %3$s al año).</item>
+    </plurals>
+    <string name="stats_empty_title">Todavía no hay datos</string>
+    <string name="stats_empty_message">Cuando cargues suscripciones, acá vas a ver cuánto pagaste por mes y qué se viene.</string>
+    <string name="missing_rate_stats">Falta la cotización de %1$s: esos cobros no están sumados.</string>
+
     <!-- Tipos de cambio -->
     <string name="rates_title">Tipos de cambio</string>
     <string name="rates_hint">Cargá cuánto vale cada moneda en %1$s para sumar todo en un solo total. Los cobros en %1$s no necesitan cotización.</string>

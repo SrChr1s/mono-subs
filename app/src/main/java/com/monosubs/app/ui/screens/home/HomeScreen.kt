@@ -37,6 +37,7 @@ import com.monosubs.app.ui.components.IconAvatar
 import com.monosubs.app.ui.components.LinearBar
 import com.monosubs.app.ui.components.ListDivider
 import com.monosubs.app.ui.components.MoneyText
+import com.monosubs.app.ui.components.NoticeCard
 import com.monosubs.app.ui.components.SectionTitle
 import com.monosubs.app.ui.components.categoryIcon
 import com.monosubs.app.util.Money
@@ -87,7 +88,7 @@ fun HomeScreen(
             }
             if (ui.missingCurrencies.isNotEmpty()) {
                 item {
-                    Notice(
+                    NoticeCard(
                         text = stringResource(R.string.missing_rate_message, ui.missingCurrencies.joinToString(", ")),
                         action = stringResource(R.string.load_rate),
                         onAction = onOpenRates,
@@ -95,7 +96,7 @@ fun HomeScreen(
                 }
             }
             items(ui.trials, key = { "trial-${it.sub.id}" }) { trial ->
-                Notice(
+                NoticeCard(
                     text = stringResource(R.string.trial_ending, trial.sub.name, trial.endsOn.relativeLabel(today).lowercase()),
                     action = null,
                     onAction = {},
@@ -149,22 +150,5 @@ private fun CategoryLine(row: CategoryRow, currency: String) {
             MoneyText(row.monthlyCents, currency, fontWeight = FontWeight.SemiBold)
         }
         LinearBar(row.percent / 100f, color)
-    }
-}
-
-/** Aviso destacado: cotización que falta o prueba por vencer. */
-@Composable
-private fun Notice(text: String, action: String?, onAction: () -> Unit, onClick: (() -> Unit)? = null) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-    ) {
-        Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = if (action != null) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            if (action != null) TextButton(onClick = onAction) { Text(action) }
-        }
     }
 }
