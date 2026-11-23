@@ -1,6 +1,10 @@
 package com.monosubs.app.ui
 
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.core.util.Consumer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -23,6 +27,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +48,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import com.monosubs.app.R
 import com.monosubs.app.data.MascotEvent
 import com.monosubs.app.data.MascotEventBus
@@ -69,6 +75,7 @@ import com.monosubs.app.ui.screens.stats.StatsScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionsScreen
+import com.monosubs.app.work.DEEP_LINK_BASE
 import kotlinx.coroutines.delay
 import kotlin.reflect.KClass
 
@@ -84,6 +91,13 @@ private val topLevelDestinations = listOf(
 @Composable
 fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
     val navController = rememberNavController()
+    // La app ya abierta recibe el toque de una notificación como un intent nuevo (launchMode singleTop).
+    val activity = LocalActivity.current as? ComponentActivity
+    DisposableEffect(activity, navController) {
+        val listener = Consumer<Intent> { navController.handleDeepLink(it) }
+        activity?.addOnNewIntentListener(listener)
+        onDispose { activity?.removeOnNewIntentListener(listener) }
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
 
@@ -133,7 +147,9 @@ fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
                     }
                 }
                 composable<SubscriptionEdit> { SubscriptionEditScreen(onClose = { navController.popBackStack() }) }
-                composable<SubscriptionDetail> {
+                composable<SubscriptionDetail>(
+                    deepLinks = listOf(navDeepLink<SubscriptionDetail>(basePath = DEEP_LINK_BASE)),
+                ) {
                     SubscriptionDetailScreen(
                         onBack = { navController.popBackStack() },
                         onEdit = { navController.navigate(SubscriptionEdit(id = it)) },

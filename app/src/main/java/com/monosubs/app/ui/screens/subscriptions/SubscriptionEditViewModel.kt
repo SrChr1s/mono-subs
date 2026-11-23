@@ -55,6 +55,8 @@ class SubscriptionEditViewModel @Inject constructor(
     var trialEnd by mutableStateOf(LocalDate.now().plusDays(DEFAULT_TRIAL_DAYS))
     var categoryId by mutableStateOf<Long?>(null)
     var note by mutableStateOf("")
+    /** null = usar la anticipación general de Ajustes. */
+    var remindDaysBefore by mutableStateOf<Int?>(null)
 
     /** El usuario ya tocó "Guardar" con datos inválidos: recién ahí se muestran los errores. */
     var showErrors by mutableStateOf(false)
@@ -81,6 +83,7 @@ class SubscriptionEditViewModel @Inject constructor(
                     existing.trialEndDate?.let { trial = true; trialEnd = LocalDate.ofEpochDay(it) }
                     categoryId = existing.categoryId
                     note = existing.note
+                    remindDaysBefore = existing.remindDaysBefore
                 }
                 isEditing -> finished = true // la suscripción ya no existe
                 else -> currency = settingsRepository.settings.first().mainCurrency
@@ -124,6 +127,7 @@ class SubscriptionEditViewModel @Inject constructor(
                     categoryId = categoryId,
                     trialEndDate = if (trial) trialEnd.toEpochDay() else null,
                     note = note.trim(),
+                    remindDaysBefore = remindDaysBefore,
                 ),
             )
             if (!isEditing) mascot.emit(MonoMood.CELEBRATE, R.string.mascot_sub_added)

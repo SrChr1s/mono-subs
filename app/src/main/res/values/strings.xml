@@ -89,6 +89,28 @@
     <string name="home_empty_title">Todavía no cargaste suscripciones</string>
     <string name="home_empty_message">Agregá la primera y te muestro cuánto te cuestan por mes y por año.</string>
 
+    <!-- Recordatorios -->
+    <string name="reminder_channel_name">Cobros</string>
+    <string name="reminder_channel_description">Avisos de cobros próximos y de fin de pruebas gratis</string>
+    <string name="reminder_charge_today">Hoy se cobra %1$s</string>
+    <string name="reminder_charge_tomorrow">Mañana se cobra %1$s</string>
+    <string name="reminder_charge_days">En %2$d días se cobra %1$s</string>
+    <string name="reminder_trial_today">Hoy termina la prueba de %1$s</string>
+    <string name="reminder_trial_tomorrow">Mañana termina la prueba de %1$s</string>
+    <string name="reminder_trial_days">En %2$d días termina la prueba de %1$s</string>
+    <string name="reminder_charge_amount">%1$s</string>
+    <string name="reminder_trial_amount">Después se cobran %1$s por ciclo. Cancelala a tiempo si no la querés.</string>
+    <string name="reminder_summary_title">%1$d avisos de cobros</string>
+    <string name="remind_label">Avisarme</string>
+    <string name="remind_default">Según Ajustes</string>
+    <string name="remind_same_day">El mismo día</string>
+    <plurals name="remind_days_before">
+        <item quantity="one">%1$d día antes</item>
+        <item quantity="other">%1$d días antes</item>
+    </plurals>
+    <string name="enable_reminders">Avisarme antes de cada cobro</string>
+    <string name="enable_reminders_hint">Te mando una notificación el día anterior a cada cobro y cuando termina una prueba gratis.</string>
+
     <!-- Estadísticas -->
     <string name="stats_paid_title">Pagaste en %1$d meses</string>
     <string name="stats_by_month">Por mes</string>
