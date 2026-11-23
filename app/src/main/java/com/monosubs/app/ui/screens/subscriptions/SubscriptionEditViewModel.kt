@@ -1,0 +1,133 @@
+package com.monosubs.app.ui.screens.subscriptions
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.monosubs.app.R
+import com.monosubs.app.data.MascotEventBus
+import com.monosubs.app.data.entity.CategoryEntity
+import com.monosubs.app.data.entity.SubscriptionEntity
+import com.monosubs.app.data.repository.CategoryRepository
+import com.monosubs.app.data.repository.SettingsRepository
+import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.domain.CycleUnit
+import com.monosubs.app.domain.MonoMood
+import com.monosubs.app.ui.navigation.SubscriptionEdit
+import com.monosubs.app.util.Money
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
+
+private const val MAX_EVERY = 999
+private const val DEFAULT_TRIAL_DAYS = 7L
+
+@HiltViewModel
+class SubscriptionEditViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val subscriptions: SubscriptionRepository,
+    categoryRepository: CategoryRepository,
+    settingsRepository: SettingsRepository,
+    private val mascot: MascotEventBus,
+) : ViewModel() {
+    private val route = savedStateHandle.toRoute<SubscriptionEdit>()
+    val editingId: Long = route.id
+    val isEditing get() = editingId != 0L
+
+    val categories: StateFlow<List<CategoryEntity>> =
+        categoryRepository.observeActive().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    var name by mutableStateOf("")
+    var amountText by mutableStateOf("")
+    var currency by mutableStateOf("ARS")
+    var cycleUnit by mutableStateOf(CycleUnit.MONTH)
+    var everyText by mutableStateOf("1")
+    var anchor by mutableStateOf(LocalDate.now())
+    var trial by mutableStateOf(false)
+    var trialEnd by mutableStateOf(LocalDate.now().plusDays(DEFAULT_TRIAL_DAYS))
+    var categoryId by mutableStateOf<Long?>(null)
+    var note by mutableStateOf("")
+
+    /** El usuario ya tocó "Guardar" con datos inválidos: recién ahí se muestran los errores. */
+    var showErrors by mutableStateOf(false)
+        private set
+    var loading by mutableStateOf(true)
+        private set
+    var finished by mutableStateOf(false)
+        private set
+
+    private var original: SubscriptionEntity? = null
+
+    init {
+        viewModelScope.launch {
+            val existing = if (isEditing) subscriptions.getById(editingId) else null
+            when {
+                existing != null -> {
+                    original = existing
+                    name = existing.name
+                    amountText = Money.toInputString(existing.amountCents)
+                    currency = existing.currency
+                    cycleUnit = existing.cycleUnit
+                    everyText = existing.cycleEvery.toString()
+                    anchor = LocalDate.ofEpochDay(existing.anchorDate)
+                    existing.trialEndDate?.let { trial = true; trialEnd = LocalDate.ofEpochDay(it) }
+                    categoryId = existing.categoryId
+                    note = existing.note
+                }
+                isEditing -> finished = true // la suscripción ya no existe
+                else -> currency = settingsRepository.settings.first().mainCurrency
+            }
+            loading = false
+        }
+    }
+
+    val amountCents: Long? get() = Money.parseCents(amountText)?.takeIf { it > 0 }
+    val every: Int? get() = everyText.toIntOrNull()?.takeIf { it in 1..MAX_EVERY }
+
+    val nameError get() = showErrors && name.isBlank()
+    val amountError get() = showErrors && amountCents == null
+    val everyError get() = showErrors && every == null
+
+    fun setPreset(unit: CycleUnit, every: Int) {
+        cycleUnit = unit
+        everyText = every.toString()
+    }
+
+    fun save() {
+        val amount = amountCents
+        val cycleEvery = every
+        if (name.isBlank() || amount == null || cycleEvery == null) {
+            showErrors = true
+            return
+        }
+        viewModelScope.launch {
+            // Con prueba gratis el primer cobro es el fin de la prueba, y de ahí corre el ciclo.
+            val firstCharge = if (trial) trialEnd else anchor
+            val base = original ?: SubscriptionEntity(name = "", amountCents = 0, currency = currency, anchorDate = 0)
+            subscriptions.save(
+                base.copy(
+                    id = editingId,
+                    name = name.trim(),
+                    amountCents = amount,
+                    currency = currency,
+                    cycleUnit = cycleUnit,
+                    cycleEvery = cycleEvery,
+                    anchorDate = firstCharge.toEpochDay(),
+                    categoryId = categoryId,
+                    trialEndDate = if (trial) trialEnd.toEpochDay() else null,
+                    note = note.trim(),
+                ),
+            )
+            if (!isEditing) mascot.emit(MonoMood.CELEBRATE, R.string.mascot_sub_added)
+            finished = true
+        }
+    }
+}

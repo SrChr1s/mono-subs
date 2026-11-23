@@ -17,6 +17,88 @@
     <string name="undo">Deshacer</string>
     <string name="start">Empezar</string>
 
+    <!-- Campos -->
+    <string name="name">Nombre</string>
+    <string name="name_required">Ingresá un nombre</string>
+    <string name="amount">Monto</string>
+    <string name="invalid_amount">Ingresá un monto válido</string>
+    <string name="currency">Moneda</string>
+    <string name="category">Categoría</string>
+    <string name="no_category">Sin categoría</string>
+    <string name="note">Nota (opcional)</string>
+    <string name="pick_date">Elegir fecha</string>
+
+    <!-- Ciclo de cobro -->
+    <string name="billing_cycle">Ciclo de cobro</string>
+    <string name="cycle_weekly">Semanal</string>
+    <string name="cycle_monthly">Mensual</string>
+    <string name="cycle_quarterly">Trimestral</string>
+    <string name="cycle_yearly">Anual</string>
+    <string name="cycle_every">Cada</string>
+    <string name="cycle_unit">Unidad</string>
+    <string name="invalid_every">Ingresá un número mayor a 0</string>
+    <plurals name="unit_day"><item quantity="one">día</item><item quantity="other">días</item></plurals>
+    <plurals name="unit_week"><item quantity="one">semana</item><item quantity="other">semanas</item></plurals>
+    <plurals name="unit_month"><item quantity="one">mes</item><item quantity="other">meses</item></plurals>
+    <plurals name="unit_year"><item quantity="one">año</item><item quantity="other">años</item></plurals>
+    <plurals name="cycle_every_day"><item quantity="one">cada día</item><item quantity="other">cada %1$d días</item></plurals>
+    <plurals name="cycle_every_week"><item quantity="one">cada semana</item><item quantity="other">cada %1$d semanas</item></plurals>
+    <plurals name="cycle_every_month"><item quantity="one">cada mes</item><item quantity="other">cada %1$d meses</item></plurals>
+    <plurals name="cycle_every_year"><item quantity="one">cada año</item><item quantity="other">cada %1$d años</item></plurals>
+
+    <string name="charge_date">Fecha de cobro</string>
+    <string name="charge_date_hint">Sirve cualquier día de cobro: el ciclo se cuenta desde ahí. Si es una fecha pasada, los cobros desde entonces se registran como pagados.</string>
+    <string name="free_trial">Prueba gratis</string>
+    <string name="trial_ends">La prueba termina el</string>
+    <string name="trial_hint">El primer cobro es el día en que termina la prueba.</string>
+
+    <!-- Suscripciones -->
+    <string name="tab_active">Activas</string>
+    <string name="tab_paused">Pausadas</string>
+    <string name="tab_cancelled">Canceladas</string>
+    <string name="add_subscription">Agregar suscripción</string>
+    <string name="add_short">Agregar</string>
+    <string name="new_subscription">Nueva suscripción</string>
+    <string name="edit_subscription">Editar suscripción</string>
+    <string name="edit">Editar</string>
+    <string name="more_options">Más opciones</string>
+    <string name="subscriptions_empty_title">Sin suscripciones</string>
+    <string name="subscriptions_empty_message">Agregá la primera con el botón +. Yo me encargo de avisarte antes de cada cobro.</string>
+    <string name="paused_empty_title">Nada en pausa</string>
+    <string name="paused_empty_message">Las suscripciones que pausés aparecen acá y no suman cobros.</string>
+    <string name="cancelled_empty_title">Nada cancelado</string>
+    <string name="cancelled_empty_message">Cuando canceles una suscripción queda acá con todo lo que pagaste.</string>
+    <string name="charges_next">Cobra %1$s</string>
+    <string name="trial_until">Prueba hasta %1$s</string>
+    <string name="paused_since">Pausada desde %1$s</string>
+    <string name="cancelled_on">Cancelada el %1$s</string>
+
+    <!-- Detalle -->
+    <string name="status">Estado</string>
+    <string name="status_active">Activa</string>
+    <string name="status_paused">Pausada</string>
+    <string name="status_cancelled">Cancelada</string>
+    <string name="next_charge">Próximo cobro</string>
+    <string name="monthly_equivalent">Equivale a</string>
+    <string name="per_month">%1$s por mes</string>
+    <string name="upcoming_charges">Próximos cobros</string>
+    <string name="paid_total">Total pagado</string>
+    <string name="charge_history">Historial de cobros</string>
+    <string name="no_charges_yet">Todavía no hubo cobros.</string>
+    <string name="pause">Pausar</string>
+    <string name="resume">Reanudar</string>
+    <string name="reactivate">Reactivar</string>
+    <string name="cancel_subscription">Dar de baja</string>
+    <string name="delete_subscription_title">¿Eliminar suscripción?</string>
+    <string name="delete_subscription_message">Se borra también todo su historial de cobros. Si solo querés dejar de pagarla, usá «Dar de baja»: así se conserva lo que ya pagaste.</string>
+    <string name="resume_title">¿Cuándo es el próximo cobro?</string>
+
+    <!-- Reacciones del mono -->
+    <string name="mascot_sub_added">¡Suscripción agregada!</string>
+    <string name="mascot_sub_paused">Suscripción en pausa</string>
+    <string name="mascot_sub_cancelled">¡Una menos!</string>
+    <string name="mascot_sub_resumed">¡Vuelve a estar activa!</string>
+
     <!-- Pantallas (esqueleto) -->
     <string name="home_title">Inicio</string>
     <string name="subscriptions_title">Suscripciones</string>

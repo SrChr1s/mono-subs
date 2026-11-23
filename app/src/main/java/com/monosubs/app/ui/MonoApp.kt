@@ -52,12 +52,17 @@ import com.monosubs.app.ui.components.PlaceholderScreen
 import com.monosubs.app.ui.navigation.Home
 import com.monosubs.app.ui.navigation.Settings
 import com.monosubs.app.ui.navigation.Stats
+import com.monosubs.app.ui.navigation.SubscriptionDetail
+import com.monosubs.app.ui.navigation.SubscriptionEdit
 import com.monosubs.app.ui.navigation.Subscriptions
 import com.monosubs.app.ui.navigation.isTab
 import com.monosubs.app.ui.navigation.monoEnter
 import com.monosubs.app.ui.navigation.monoExit
 import com.monosubs.app.ui.navigation.monoPopEnter
 import com.monosubs.app.ui.navigation.monoPopExit
+import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
+import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
+import com.monosubs.app.ui.screens.subscriptions.SubscriptionsScreen
 import kotlinx.coroutines.delay
 import kotlin.reflect.KClass
 
@@ -105,8 +110,18 @@ fun MonoApp(mascotEvents: MascotEventBus) {
                 }
                 composable<Subscriptions> {
                     Box(Modifier.padding(bottom = barHeight)) {
-                        PlaceholderScreen(stringResource(R.string.subscriptions_title), stringResource(R.string.placeholder_message), MonoMood.SHOPPING)
+                        SubscriptionsScreen(
+                            onOpen = { navController.navigate(SubscriptionDetail(it)) },
+                            onAdd = { navController.navigate(SubscriptionEdit()) },
+                        )
                     }
+                }
+                composable<SubscriptionEdit> { SubscriptionEditScreen(onClose = { navController.popBackStack() }) }
+                composable<SubscriptionDetail> {
+                    SubscriptionDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(SubscriptionEdit(id = it)) },
+                    )
                 }
                 composable<Stats> {
                     Box(Modifier.padding(bottom = barHeight)) {

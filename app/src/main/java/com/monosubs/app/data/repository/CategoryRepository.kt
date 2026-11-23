@@ -13,6 +13,8 @@ enum class RemoveResult { Deleted, Archived }
 class CategoryRepository @Inject constructor(private val dao: CategoryDao) {
     fun observeActive(): Flow<List<CategoryEntity>> = dao.observeActive()
 
+    fun observeAll(): Flow<List<CategoryEntity>> = dao.observeAll()
+
     suspend fun getById(id: Long): CategoryEntity? = dao.getById(id)
 
     suspend fun save(category: CategoryEntity): Long =

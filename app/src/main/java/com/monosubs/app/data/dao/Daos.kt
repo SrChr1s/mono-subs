@@ -16,6 +16,10 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE archived = 0 ORDER BY name COLLATE NOCASE")
     fun observeActive(): Flow<List<CategoryEntity>>
 
+    /** Incluye las archivadas: una suscripción puede seguir apuntando a una. */
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<CategoryEntity>>
+
     @Query("SELECT * FROM categories ORDER BY id")
     suspend fun getAll(): List<CategoryEntity>
 

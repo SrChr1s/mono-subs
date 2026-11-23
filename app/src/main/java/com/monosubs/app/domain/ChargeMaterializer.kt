@@ -32,3 +32,11 @@ fun nextChargeDate(info: BillingInfo, today: LocalDate): LocalDate? {
     if (info.status != SubStatus.ACTIVE) return null
     return nextChargeOnOrAfter(info.billingAnchor(), info.cycle, today)
 }
+
+/** Los próximos [count] cobros desde [today] (hoy cuenta); vacío si la suscripción no está activa. */
+fun upcomingCharges(info: BillingInfo, today: LocalDate, count: Int): List<LocalDate> {
+    if (info.status != SubStatus.ACTIVE) return emptyList()
+    val anchor = info.billingAnchor()
+    val first = chargeIndexOnOrAfter(anchor, info.cycle, today)
+    return (0 until count).map { nthChargeDate(anchor, info.cycle, first + it) }
+}

@@ -71,4 +71,17 @@ class ChargeMaterializerTest {
         assertNull(nextChargeDate(info(d(2026, 1, 23), SubStatus.PAUSED), d(2026, 11, 23)))
         assertNull(nextChargeDate(info(d(2026, 1, 23), SubStatus.CANCELLED), d(2026, 11, 23)))
     }
+
+    @Test fun `los proximos cobros arrancan hoy si hoy es dia de cobro`() {
+        val sub = info(d(2026, 1, 31))
+        assertEquals(
+            listOf(d(2026, 11, 30), d(2026, 12, 31), d(2027, 1, 31)),
+            upcomingCharges(sub, d(2026, 11, 23), 3),
+        )
+        assertEquals(d(2026, 11, 30), upcomingCharges(sub, d(2026, 11, 30), 1).single())
+    }
+
+    @Test fun `una pausada no tiene proximos cobros`() {
+        assertTrue(upcomingCharges(info(d(2026, 1, 31), SubStatus.PAUSED), d(2026, 11, 23), 3).isEmpty())
+    }
 }
