@@ -124,6 +124,9 @@ fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
                 exitTransition = { monoExit() },
                 popEnterTransition = { monoPopEnter() },
                 popExitTransition = { monoPopExit() },
+                // El gesto de back predictivo tiene sus propias transiciones; sin esto usa un zoom-out por defecto.
+                predictivePopEnterTransition = { _ -> monoPopEnter() },
+                predictivePopExitTransition = { _ -> monoPopExit() },
             ) {
                 composable<Onboarding> {
                     OnboardingScreen(onFinished = {
