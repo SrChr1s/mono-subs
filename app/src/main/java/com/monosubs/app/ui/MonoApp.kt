@@ -54,7 +54,7 @@ import com.monosubs.app.data.MascotEvent
 import com.monosubs.app.data.MascotEventBus
 import com.monosubs.app.domain.MonoMood
 import com.monosubs.app.ui.components.MonoMascot
-import com.monosubs.app.ui.components.PlaceholderScreen
+import com.monosubs.app.ui.navigation.Categories
 import com.monosubs.app.ui.navigation.ExchangeRates
 import com.monosubs.app.ui.navigation.Home
 import com.monosubs.app.ui.navigation.Onboarding
@@ -70,7 +70,9 @@ import com.monosubs.app.ui.navigation.monoPopEnter
 import com.monosubs.app.ui.navigation.monoPopExit
 import com.monosubs.app.ui.screens.home.HomeScreen
 import com.monosubs.app.ui.screens.onboarding.OnboardingScreen
+import com.monosubs.app.ui.screens.settings.CategoriesScreen
 import com.monosubs.app.ui.screens.settings.ExchangeRatesScreen
+import com.monosubs.app.ui.screens.settings.SettingsScreen
 import com.monosubs.app.ui.screens.stats.StatsScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
@@ -162,9 +164,13 @@ fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
                 }
                 composable<Settings> {
                     Box(Modifier.padding(bottom = barHeight)) {
-                        PlaceholderScreen(stringResource(R.string.settings_title), stringResource(R.string.about_tagline), MonoMood.SITTING)
+                        SettingsScreen(
+                            onOpenRates = { navController.navigate(ExchangeRates) },
+                            onOpenCategories = { navController.navigate(Categories) },
+                        )
                     }
                 }
+                composable<Categories> { CategoriesScreen(onBack = { navController.popBackStack() }) }
             }
 
             AnimatedVisibility(

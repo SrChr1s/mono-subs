@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,7 +47,9 @@ import com.monosubs.app.ui.components.AmountField
 import com.monosubs.app.ui.components.CategoryGrid
 import com.monosubs.app.ui.components.DatePickerField
 import com.monosubs.app.ui.components.DropdownField
+import com.monosubs.app.ui.components.RemindOptions
 import com.monosubs.app.ui.components.cycleUnitLabel
+import com.monosubs.app.ui.components.remindLabel
 import com.monosubs.app.util.Money
 import com.monosubs.app.util.SupportedCurrencies
 
@@ -193,16 +194,6 @@ fun SubscriptionEditScreen(onClose: () -> Unit, viewModel: SubscriptionEditViewM
             Spacer(Modifier.size(4.dp))
         }
     }
-}
-
-/** null = lo que diga Ajustes. */
-private val RemindOptions: List<Int?> = listOf(null, 0, 1, 2, 3, 7)
-
-@Composable
-private fun remindLabel(days: Int?): String = when (days) {
-    null -> stringResource(R.string.remind_default)
-    0 -> stringResource(R.string.remind_same_day)
-    else -> pluralStringResource(R.plurals.remind_days_before, days, days)
 }
 
 /** "USD (US$)", pero solo "EUR" cuando el símbolo repite el código. */

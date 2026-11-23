@@ -8,5 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable object Stats
 @Serializable object Settings
 @Serializable object ExchangeRates
+@Serializable object Categories
 @Serializable data class SubscriptionEdit(val id: Long = 0)
 @Serializable data class SubscriptionDetail(val id: Long)

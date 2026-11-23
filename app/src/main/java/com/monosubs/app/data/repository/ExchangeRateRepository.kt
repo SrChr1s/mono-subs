@@ -17,4 +17,7 @@ class ExchangeRateRepository @Inject constructor(private val dao: ExchangeRateDa
         dao.upsert(ExchangeRateEntity(currency, microsPerUnit))
 
     suspend fun remove(currency: String) = dao.delete(currency)
+
+    /** Las cotizaciones están expresadas en la moneda principal: si esta cambia, dejan de valer. */
+    suspend fun clear() = dao.deleteAll()
 }

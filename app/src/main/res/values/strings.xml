@@ -111,6 +111,47 @@
     <string name="enable_reminders">Avisarme antes de cada cobro</string>
     <string name="enable_reminders_hint">Te mando una notificación el día anterior a cada cobro y cuando termina una prueba gratis.</string>
 
+    <!-- Ajustes -->
+    <string name="main_currency_note">En esta moneda se muestran los totales.</string>
+    <string name="change_currency_title">¿Cambiar la moneda principal?</string>
+    <string name="change_currency_message">Las cotizaciones que cargaste están expresadas en %1$s, así que se borran y vas a tener que cargarlas de nuevo en %2$s.</string>
+    <string name="change">Cambiar</string>
+    <string name="reminders_section">Avisos</string>
+    <string name="remind_advance">Anticipación</string>
+    <string name="remind_hour">Hora del aviso</string>
+    <string name="hour_format">%1$02d:00</string>
+    <string name="notifications_blocked">Las notificaciones están bloqueadas para la app, así que no te va a llegar ningún aviso.</string>
+    <string name="open_system_settings">Abrir ajustes</string>
+    <string name="appearance">Apariencia</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="dynamic_color">Colores del sistema</string>
+    <string name="dynamic_color_hint">Usa los colores de tu fondo de pantalla (Android 12+).</string>
+    <string name="organize">Organizar</string>
+    <string name="categories">Categorías</string>
+    <string name="new_category">Nueva categoría</string>
+    <string name="edit_category">Editar categoría</string>
+    <string name="color">Color</string>
+    <string name="icon">Ícono</string>
+    <string name="category_archived">Tiene suscripciones, así que se archivó en vez de borrarse.</string>
+    <string name="data">Datos</string>
+    <string name="export_backup">Exportar backup</string>
+    <string name="export_backup_hint">Guarda todo en un archivo JSON.</string>
+    <string name="import_backup">Importar backup</string>
+    <string name="import_backup_hint">Restaura desde un archivo JSON de Mono Subs.</string>
+    <string name="export_csv">Exportar cobros (CSV)</string>
+    <string name="export_csv_hint">Historial de cobros para abrir en una planilla.</string>
+    <string name="backup_exported">Backup guardado</string>
+    <string name="csv_exported">CSV guardado</string>
+    <string name="backup_imported">Backup restaurado</string>
+    <string name="backup_error">No se pudo completar la operación</string>
+    <string name="import_confirm_title">¿Reemplazar todo?</string>
+    <string name="import_confirm_message">Se borran las suscripciones, el historial, las categorías y las cotizaciones actuales y se reemplazan por las del archivo.</string>
+    <string name="replace">Reemplazar</string>
+    <string name="version">Versión %1$s</string>
+    <string name="mascot_backup_restored">¡Todo recuperado!</string>
+
     <!-- Estadísticas -->
     <string name="stats_paid_title">Pagaste en %1$d meses</string>
     <string name="stats_by_month">Por mes</string>

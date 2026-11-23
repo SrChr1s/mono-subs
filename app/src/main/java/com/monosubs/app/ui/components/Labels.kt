@@ -41,3 +41,13 @@ fun statusLabel(status: SubStatus): String = stringResource(
         SubStatus.CANCELLED -> R.string.status_cancelled
     },
 )
+
+/** Anticipación del aviso: null = lo que diga Ajustes (solo en la edición de una suscripción). */
+val RemindOptions: List<Int?> = listOf(null, 0, 1, 2, 3, 7)
+
+@Composable
+fun remindLabel(days: Int?): String = when (days) {
+    null -> stringResource(R.string.remind_default)
+    0 -> stringResource(R.string.remind_same_day)
+    else -> pluralStringResource(R.plurals.remind_days_before, days, days)
+}

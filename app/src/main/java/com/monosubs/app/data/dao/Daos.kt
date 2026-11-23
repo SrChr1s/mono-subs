@@ -37,6 +37,12 @@ interface CategoryDao {
 
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(categories: List<CategoryEntity>)
 }
 
 @Dao
@@ -62,6 +68,12 @@ interface SubscriptionDao {
     /** Borra también el historial de cobros (ON DELETE CASCADE). */
     @Query("DELETE FROM subscriptions WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM subscriptions")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(subscriptions: List<SubscriptionEntity>)
 }
 
 @Dao
@@ -78,6 +90,12 @@ interface ChargeDao {
     /** IGNORE: si el cobro ya existe (índice único) se saltea en vez de fallar. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(charges: List<ChargeEntity>)
+
+    @Query("SELECT * FROM charges ORDER BY date, id")
+    suspend fun getAll(): List<ChargeEntity>
+
+    @Query("DELETE FROM charges")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -90,4 +108,13 @@ interface ExchangeRateDao {
 
     @Query("DELETE FROM exchange_rates WHERE currency = :currency")
     suspend fun delete(currency: String)
+
+    @Query("SELECT * FROM exchange_rates ORDER BY currency")
+    suspend fun getAll(): List<ExchangeRateEntity>
+
+    @Query("DELETE FROM exchange_rates")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(rates: List<ExchangeRateEntity>)
 }

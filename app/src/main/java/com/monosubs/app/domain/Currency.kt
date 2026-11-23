@@ -23,8 +23,9 @@ fun Rates.convert(amount: Amount): Long? {
     // El producto puede pasar de Long (centavos grandes x cotización alta): se calcula en BigInteger.
     val numerator = BigInteger.valueOf(amount.cents) * BigInteger.valueOf(rate)
     val denominator = BigInteger.valueOf(Rates.MICROS)
-    val twice = numerator * BigInteger.TWO + denominator
-    return twice.divide(denominator * BigInteger.TWO).toLong()
+    // BigInteger.TWO existe recién desde Android 13 (API 33); la app soporta desde la 26.
+    val two = BigInteger.valueOf(2)
+    return (numerator * two + denominator).divide(denominator * two).toLong()
 }
 
 /** Total convertido y las monedas que no se pudieron convertir (esas quedan fuera de la suma). */

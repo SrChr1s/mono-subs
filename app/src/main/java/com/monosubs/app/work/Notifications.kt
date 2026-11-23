@@ -37,12 +37,7 @@ class Notifications @Inject constructor(@ApplicationContext private val context:
         manager.createNotificationChannel(channel)
     }
 
-    /** En Android 13+ hace falta el permiso; antes alcanza con que el usuario no las haya silenciado. */
-    fun canPost(): Boolean {
-        val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        return permitted && manager.areNotificationsEnabled()
-    }
+    fun canPost(): Boolean = context.canPostNotifications()
 
     @SuppressLint("MissingPermission") // canPost() ya lo verificó el llamador
     fun show(reminder: Reminder) {
@@ -89,4 +84,11 @@ class Notifications @Inject constructor(@ApplicationContext private val context:
     private companion object {
         const val CHANNEL_ID = "charges"
     }
+}
+
+/** En Android 13+ hace falta el permiso; antes alcanza con que el usuario no las haya silenciado. */
+fun Context.canPostNotifications(): Boolean {
+    val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    return permitted && NotificationManagerCompat.from(this).areNotificationsEnabled()
 }

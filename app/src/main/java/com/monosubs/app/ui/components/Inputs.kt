@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -220,3 +223,28 @@ fun DatePickerDialogFor(initial: LocalDate, onDismiss: () -> Unit, onPick: (Loca
         )
     }
 }
+
+/** Fila de colores seleccionables. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ColorPicker(selected: Long, options: List<Long>, onSelect: (Long) -> Unit, modifier: Modifier = Modifier) {
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.forEach { argb ->
+            val isSelected = argb == selected
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).background(Color(argb))
+                    .then(if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+                    .clickable { onSelect(argb) },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+/** Paleta de las categorías. */
+val ColorChoices: List<Long> = listOf(
+    0xFF1B7F45, 0xFF4CAF50, 0xFF26A69A, 0xFF64B5F6, 0xFF7986CB, 0xFFBA68C8,
+    0xFFF06292, 0xFFE57373, 0xFFFF8A65, 0xFFFFB74D, 0xFFA1887F, 0xFF90A4AE,
+)
