@@ -14,9 +14,12 @@ import com.monosubs.app.data.entity.ChargeEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
 import com.monosubs.app.data.repository.CategoryRepository
 import com.monosubs.app.data.repository.ChargeRepository
+import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.MonoMood
+import com.monosubs.app.domain.TaxedAmount
 import com.monosubs.app.domain.monthlyEquivalent
 import com.monosubs.app.domain.nextChargeDate
 import com.monosubs.app.domain.upcomingCharges
@@ -26,7 +29,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,6 +49,8 @@ data class SubscriptionDetailUi(
     /** Total pagado, uno por moneda en que se cobró (si cambió de moneda, no se mezclan sin cotización). */
     val paid: List<Amount>,
     val monthly: Amount,
+    /** Precio por ciclo y los impuestos que se le suman (0 si no lleva). */
+    val taxed: TaxedAmount,
 )
 
 @HiltViewModel
@@ -52,6 +59,8 @@ class SubscriptionDetailViewModel @Inject constructor(
     private val subscriptions: SubscriptionRepository,
     categories: CategoryRepository,
     charges: ChargeRepository,
+    settings: SettingsRepository,
+    taxes: TaxRepository,
     private val mascot: MascotEventBus,
 ) : ViewModel() {
     val id: Long = savedStateHandle.toRoute<SubscriptionDetail>().id
@@ -64,10 +73,13 @@ class SubscriptionDetailViewModel @Inject constructor(
         subscriptions.observeById(id).onEach { if (it == null) finished = true },
         categories.observeAll(),
         charges.observeBySubscription(id),
-    ) { sub, cats, history ->
+        settings.settings.map { it.mainCurrency }.distinctUntilChanged(),
+        taxes.observeTotalBp(),
+    ) { sub, cats, history, main, taxBp ->
         if (sub == null) return@combine null
         val today = LocalDate.now()
         val info = sub.billingInfo()
+        val taxed = sub.taxed(taxBp, main)
         SubscriptionDetailUi(
             sub = sub,
             category = sub.categoryId?.let { cid -> cats.firstOrNull { it.id == cid } },
@@ -75,7 +87,8 @@ class SubscriptionDetailViewModel @Inject constructor(
             next = nextChargeDate(info, today),
             upcoming = upcomingCharges(info, today, UPCOMING_COUNT),
             paid = history.groupBy { it.currency }.map { (currency, list) -> Amount(list.sumOf { it.amountCents }, currency) },
-            monthly = Amount(monthlyEquivalent(sub.amountCents, sub.cycle), sub.currency),
+            monthly = Amount(monthlyEquivalent(taxed.total, sub.cycle), sub.currency),
+            taxed = taxed,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

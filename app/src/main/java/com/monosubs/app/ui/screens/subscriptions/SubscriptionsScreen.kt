@@ -152,8 +152,8 @@ private fun SubscriptionRow(item: SubItem, onClick: () -> Unit, modifier: Modifi
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            MoneyText(sub.amountCents, sub.currency, fontWeight = FontWeight.SemiBold)
-            Text(cycleLabel(sub.cycle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            MoneyText(item.amountCents, sub.currency, fontWeight = FontWeight.SemiBold)
+            Text(listOfNotNull(cycleLabel(sub.cycle), stringResource(R.string.with_taxes_short).takeIf { item.taxed }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -152,6 +152,11 @@
     <string name="version">Versión %1$s</string>
     <string name="mascot_backup_restored">¡Todo recuperado!</string>
 
+    <!-- Impuestos -->
+    <string name="with_taxes_short">con imp.</string>
+    <string name="price_plus_taxes">%1$s + %2$s de impuestos</string>
+    <string name="includes_taxes">incluye %1$s de impuestos</string>
+
     <!-- Estadísticas -->
     <string name="stats_paid_title">Pagaste en %1$d meses</string>
     <string name="stats_by_month">Por mes</string>

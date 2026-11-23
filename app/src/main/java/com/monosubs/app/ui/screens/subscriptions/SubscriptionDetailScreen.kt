@@ -110,8 +110,15 @@ fun SubscriptionDetailScreen(
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     IconAvatar(categoryIcon(detail.category?.iconKey), Color(detail.category?.colorArgb ?: 0xFF90A4AE), size = 56.dp)
                     Column {
-                        MoneyText(sub.amountCents, sub.currency, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        MoneyText(detail.taxed.total, sub.currency, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         Text(cycleLabel(sub.cycle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (detail.taxed.tax > 0) {
+                            Text(
+                                stringResource(R.string.price_plus_taxes, Money.format(detail.taxed.base, sub.currency), Money.format(detail.taxed.tax, sub.currency)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
                 ListDivider()
@@ -153,7 +160,16 @@ fun SubscriptionDetailScreen(
                 items(detail.charges, key = { it.id }) { charge ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(LocalDate.ofEpochDay(charge.date).shortDate(today), style = MaterialTheme.typography.bodyLarge)
-                        MoneyText(charge.amountCents, charge.currency)
+                        Column(horizontalAlignment = Alignment.End) {
+                            MoneyText(charge.amountCents, charge.currency)
+                            if (charge.taxCents > 0) {
+                                Text(
+                                    stringResource(R.string.includes_taxes, Money.format(charge.taxCents, charge.currency)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                     ListDivider()
                 }

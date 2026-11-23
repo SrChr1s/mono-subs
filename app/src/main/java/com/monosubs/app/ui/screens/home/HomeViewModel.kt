@@ -8,6 +8,7 @@ import com.monosubs.app.data.repository.CategoryRepository
 import com.monosubs.app.data.repository.ExchangeRateRepository
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.Rates
 import com.monosubs.app.domain.SubStatus
@@ -32,7 +33,8 @@ private const val UPCOMING_DAYS = 30L
 private const val TRIAL_WARNING_DAYS = 7L
 
 data class CategoryRow(val category: CategoryEntity?, val monthlyCents: Long, val percent: Int)
-data class UpcomingCharge(val sub: SubscriptionEntity, val category: CategoryEntity?)
+/** [amountCents] es lo que realmente se cobra: el precio más los impuestos si corresponde. */
+data class UpcomingCharge(val sub: SubscriptionEntity, val category: CategoryEntity?, val amountCents: Long)
 data class UpcomingGroup(val date: LocalDate, val charges: List<UpcomingCharge>)
 data class TrialEnding(val sub: SubscriptionEntity, val endsOn: LocalDate)
 
@@ -53,6 +55,7 @@ class HomeViewModel @Inject constructor(
     categories: CategoryRepository,
     exchangeRates: ExchangeRateRepository,
     settings: SettingsRepository,
+    taxes: TaxRepository,
 ) : ViewModel() {
     /** null = todavía cargando (así no se muestra un "$ 0" falso al abrir). */
     val uiState: StateFlow<HomeUiState?> = combine(
@@ -60,20 +63,21 @@ class HomeViewModel @Inject constructor(
         categories.observeAll(),
         exchangeRates.observeMicros(),
         settings.settings.map { it.mainCurrency }.distinctUntilChanged(),
-    ) { subs, cats, micros, main ->
-        build(subs.filter { it.status == SubStatus.ACTIVE }, cats, Rates(main, micros), LocalDate.now())
+        taxes.observeTotalBp(),
+    ) { subs, cats, micros, main, taxBp ->
+        build(subs.filter { it.status == SubStatus.ACTIVE }, cats, Rates(main, micros), taxBp, LocalDate.now())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun build(active: List<SubscriptionEntity>, cats: List<CategoryEntity>, rates: Rates, today: LocalDate): HomeUiState {
+    private fun build(active: List<SubscriptionEntity>, cats: List<CategoryEntity>, rates: Rates, taxBp: Int, today: LocalDate): HomeUiState {
         val categoryById = cats.associateBy { it.id }
-        val summary = summarize(active.map { SummaryItem(Amount(it.amountCents, it.currency), it.cycle, it.categoryId) }, rates)
+        val summary = summarize(active.map { SummaryItem(Amount(it.taxed(taxBp, rates.main).total, it.currency), it.cycle, it.categoryId) }, rates)
         val percents = percentages(summary.byCategory.map { it.monthlyCents })
 
         val upcoming = active
             .flatMap { sub ->
                 val info = sub.billingInfo()
                 chargesBetween(info.billingAnchor(), info.cycle, today, today.plusDays(UPCOMING_DAYS))
-                    .map { it to UpcomingCharge(sub, sub.categoryId?.let(categoryById::get)) }
+                    .map { it to UpcomingCharge(sub, sub.categoryId?.let(categoryById::get), sub.taxed(taxBp, rates.main).total) }
             }
             .groupBy({ it.first }, { it.second })
             .toSortedMap()

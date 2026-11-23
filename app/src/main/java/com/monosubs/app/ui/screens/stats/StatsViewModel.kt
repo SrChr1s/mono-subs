@@ -10,6 +10,7 @@ import com.monosubs.app.data.repository.ChargeRepository
 import com.monosubs.app.data.repository.ExchangeRateRepository
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.DatedAmount
 import com.monosubs.app.domain.Rates
@@ -55,16 +56,23 @@ class StatsViewModel @Inject constructor(
     charges: ChargeRepository,
     exchangeRates: ExchangeRateRepository,
     settings: SettingsRepository,
+    taxes: TaxRepository,
 ) : ViewModel() {
     /** null = todavía cargando. */
+    /** Cotizaciones y porcentaje de impuestos: lo que hace falta para pasar un precio a lo que realmente se paga. */
+    private val money = combine(
+        exchangeRates.observeMicros(),
+        settings.settings.map { it.mainCurrency }.distinctUntilChanged(),
+        taxes.observeTotalBp(),
+    ) { micros, main, taxBp -> Rates(main, micros) to taxBp }
+
     val uiState: StateFlow<StatsUiState?> = combine(
         subscriptions.observeAll(),
         categories.observeAll(),
         charges.observeAll(),
-        exchangeRates.observeMicros(),
-        settings.settings.map { it.mainCurrency }.distinctUntilChanged(),
-    ) { subs, cats, history, micros, main ->
-        build(subs, cats, history, Rates(main, micros), LocalDate.now())
+        money,
+    ) { subs, cats, history, (rates, taxBp) ->
+        build(subs, cats, history, rates, taxBp, LocalDate.now())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun build(
@@ -72,6 +80,7 @@ class StatsViewModel @Inject constructor(
         cats: List<CategoryEntity>,
         history: List<ChargeEntity>,
         rates: Rates,
+        taxBp: Int,
         today: LocalDate,
     ): StatsUiState {
         val categoryOfSub = subs.associate { it.id to it.categoryId }
@@ -82,11 +91,11 @@ class StatsViewModel @Inject constructor(
         val projected = subs.filter { it.status == SubStatus.ACTIVE }.flatMap { sub ->
             val info = sub.billingInfo()
             chargesBetween(info.billingAnchor(), info.cycle, today.plusDays(1), endOfProjection)
-                .map { DatedAmount(it, Amount(sub.amountCents, sub.currency), sub.categoryId) }
+                .map { DatedAmount(it, Amount(sub.taxed(taxBp, rates.main).total, sub.currency), sub.categoryId) }
         }
 
         val cancelled = subs.filter { it.status == SubStatus.CANCELLED }
-        val saved = summarize(cancelled.map { SummaryItem(Amount(it.amountCents, it.currency), it.cycle, it.categoryId) }, rates)
+        val saved = summarize(cancelled.map { SummaryItem(Amount(it.taxed(taxBp, rates.main).total, it.currency), it.cycle, it.categoryId) }, rates)
 
         return StatsUiState(
             mainCurrency = rates.main,

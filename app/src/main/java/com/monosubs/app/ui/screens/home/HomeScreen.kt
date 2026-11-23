@@ -130,7 +130,7 @@ fun HomeScreen(
                     ) {
                         IconAvatar(categoryIcon(charge.category?.iconKey), Color(charge.category?.colorArgb ?: 0xFF90A4AE), size = 36.dp)
                         Text(charge.sub.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        MoneyText(charge.sub.amountCents, charge.sub.currency, fontWeight = FontWeight.SemiBold)
+                        MoneyText(charge.amountCents, charge.sub.currency, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

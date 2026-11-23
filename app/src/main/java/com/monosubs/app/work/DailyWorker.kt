@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import com.monosubs.app.data.repository.ChargeRepository
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.ReminderInput
 import com.monosubs.app.domain.dueReminders
@@ -23,6 +24,7 @@ class DailyWorker @AssistedInject constructor(
     private val charges: ChargeRepository,
     private val subscriptions: SubscriptionRepository,
     private val settingsRepository: SettingsRepository,
+    private val taxes: TaxRepository,
     private val notifications: Notifications,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -34,8 +36,10 @@ class DailyWorker @AssistedInject constructor(
         // después, todavía le llegan los que sigan vigentes.
         if (!settings.remindersEnabled || !notifications.canPost()) return Result.success()
 
+        val taxBp = taxes.totalBp()
         val inputs = subscriptions.observeAll().first().map {
-            ReminderInput(it.id, it.name, Amount(it.amountCents, it.currency), it.billingInfo(), it.remindDaysBefore)
+            // El aviso muestra lo que realmente se va a cobrar: con impuestos si la suscripción los lleva.
+            ReminderInput(it.id, it.name, Amount(it.taxed(taxBp, settings.mainCurrency).total, it.currency), it.billingInfo(), it.remindDaysBefore)
         }
         val due = dueReminders(inputs, today, settings.defaultRemindDaysBefore, settingsRepository.sentReminders())
         due.forEach(notifications::show)
