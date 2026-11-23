@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mono Subs</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_subscriptions">Suscripciones</string>
+    <string name="nav_stats">Estadísticas</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="back">Volver</string>
+
+    <!-- Acciones comunes -->
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="accept">Aceptar</string>
+    <string name="delete">Eliminar</string>
+    <string name="undo">Deshacer</string>
+    <string name="start">Empezar</string>
+
+    <!-- Pantallas (esqueleto) -->
+    <string name="home_title">Inicio</string>
+    <string name="subscriptions_title">Suscripciones</string>
+    <string name="stats_title">Estadísticas</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="placeholder_message">Muy pronto: acá vas a ver tus suscripciones.</string>
+    <string name="about_tagline">Tus suscripciones, sin sorpresas.</string>
+</resources>
