@@ -7,13 +7,16 @@ data class CsvCharge(
     val date: LocalDate,
     val subscription: String,
     val category: String?,
+    /** Total pagado, impuestos incluidos. */
     val amountCents: Long,
+    /** De [amountCents], cuánto fueron impuestos. */
+    val taxCents: Long,
     val currency: String,
 )
 
 object BackupCsv {
     fun toCsv(rows: List<CsvCharge>): String = buildString {
-        append("fecha,suscripcion,categoria,monto,moneda\n")
+        append("fecha,suscripcion,categoria,monto,impuestos,moneda\n")
         rows.forEach { r ->
             append(
                 listOf(
@@ -21,6 +24,7 @@ object BackupCsv {
                     textField(r.subscription),
                     textField(r.category.orEmpty()),
                     centsToDecimal(r.amountCents),
+                    centsToDecimal(r.taxCents),
                     r.currency,
                 ).joinToString(","),
             )

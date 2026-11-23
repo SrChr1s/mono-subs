@@ -9,6 +9,7 @@ import com.monosubs.app.data.entity.CategoryEntity
 import com.monosubs.app.data.entity.ChargeEntity
 import com.monosubs.app.data.entity.ExchangeRateEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
+import com.monosubs.app.data.entity.TaxEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -117,4 +118,35 @@ interface ExchangeRateDao {
 
     @Insert
     suspend fun insertAll(rates: List<ExchangeRateEntity>)
+}
+
+@Dao
+interface TaxDao {
+    @Query("SELECT * FROM taxes ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<TaxEntity>>
+
+    /** Los impuestos se suman entre sí: el total es la suma de sus porcentajes. */
+    @Query("SELECT COALESCE(SUM(basisPoints), 0) FROM taxes")
+    fun observeTotalBp(): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(basisPoints), 0) FROM taxes")
+    suspend fun totalBp(): Int
+
+    @Query("SELECT * FROM taxes ORDER BY id")
+    suspend fun getAll(): List<TaxEntity>
+
+    @Insert
+    suspend fun insert(tax: TaxEntity): Long
+
+    @Update
+    suspend fun update(tax: TaxEntity)
+
+    @Query("DELETE FROM taxes WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM taxes")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(taxes: List<TaxEntity>)
 }

@@ -8,6 +8,7 @@ import com.monosubs.app.data.entity.CategoryEntity
 import com.monosubs.app.data.entity.ChargeEntity
 import com.monosubs.app.data.entity.ExchangeRateEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
+import com.monosubs.app.data.entity.TaxEntity
 import com.monosubs.app.data.repository.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -29,9 +30,11 @@ data class BackupFile(
     val subscriptions: List<SubscriptionEntity>,
     val charges: List<ChargeEntity>,
     val exchangeRates: List<ExchangeRateEntity>,
+    /** Desde la versión 2; un backup anterior no los trae. */
+    val taxes: List<TaxEntity> = emptyList(),
 ) {
     companion object {
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
     }
 }
 
@@ -55,6 +58,7 @@ class BackupManager @Inject constructor(
                 subscriptions = db.subscriptionDao().getAll(),
                 charges = db.chargeDao().getAll(),
                 exchangeRates = db.exchangeRateDao().getAll(),
+                taxes = db.taxDao().getAll(),
             )
         }
         write(uri, json.encodeToString(BackupFile.serializer(), backup))
@@ -66,7 +70,7 @@ class BackupManager @Inject constructor(
             val categories = db.categoryDao().getAll().associateBy { it.id }
             db.chargeDao().getAll().map { c ->
                 val sub = subs[c.subscriptionId]
-                CsvCharge(LocalDate.ofEpochDay(c.date), sub?.name.orEmpty(), sub?.categoryId?.let { categories[it]?.name }, c.amountCents, c.currency)
+                CsvCharge(LocalDate.ofEpochDay(c.date), sub?.name.orEmpty(), sub?.categoryId?.let { categories[it]?.name }, c.amountCents, c.taxCents, c.currency)
             }
         }
         write(uri, BackupCsv.toCsv(rows))
@@ -81,7 +85,8 @@ class BackupManager @Inject constructor(
         } catch (e: Exception) {
             throw InvalidBackupException("El archivo no es un backup válido de Mono Subs", e)
         }
-        if (backup.version != BackupFile.CURRENT_VERSION) {
+        // La versión 1 (sin impuestos) se sigue pudiendo restaurar: los campos nuevos toman su valor por defecto.
+        if (backup.version !in 1..BackupFile.CURRENT_VERSION) {
             throw InvalidBackupException("Versión de backup no soportada: ${backup.version}")
         }
         try {
@@ -91,10 +96,12 @@ class BackupManager @Inject constructor(
                 db.subscriptionDao().deleteAll()
                 db.categoryDao().deleteAll()
                 db.exchangeRateDao().deleteAll()
+                db.taxDao().deleteAll()
                 db.categoryDao().insertAll(backup.categories)
                 db.subscriptionDao().insertAll(backup.subscriptions)
                 db.chargeDao().insertAll(backup.charges)
                 db.exchangeRateDao().insertAll(backup.exchangeRates)
+                db.taxDao().insertAll(backup.taxes)
             }
         } catch (e: Exception) {
             throw InvalidBackupException("El backup tiene datos inconsistentes", e)

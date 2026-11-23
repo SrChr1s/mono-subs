@@ -6,8 +6,10 @@ import com.monosubs.app.data.dao.CategoryDao
 import com.monosubs.app.data.dao.ChargeDao
 import com.monosubs.app.data.dao.ExchangeRateDao
 import com.monosubs.app.data.dao.SubscriptionDao
+import com.monosubs.app.data.dao.TaxDao
 import com.monosubs.app.data.db.AppDatabase
 import com.monosubs.app.data.db.DefaultData
+import com.monosubs.app.data.db.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +26,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
             .addCallback(DefaultData.seedCallback)
             .build()
 
@@ -31,4 +34,5 @@ object DatabaseModule {
     @Provides fun subscriptionDao(db: AppDatabase): SubscriptionDao = db.subscriptionDao()
     @Provides fun chargeDao(db: AppDatabase): ChargeDao = db.chargeDao()
     @Provides fun exchangeRateDao(db: AppDatabase): ExchangeRateDao = db.exchangeRateDao()
+    @Provides fun taxDao(db: AppDatabase): TaxDao = db.taxDao()
 }

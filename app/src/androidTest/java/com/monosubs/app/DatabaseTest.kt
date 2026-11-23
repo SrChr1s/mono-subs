@@ -8,11 +8,14 @@ import com.monosubs.app.data.db.DefaultData
 import com.monosubs.app.data.entity.CategoryEntity
 import com.monosubs.app.data.entity.ChargeEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
+import com.monosubs.app.data.entity.TaxEntity
 import com.monosubs.app.data.repository.CategoryRepository
 import com.monosubs.app.data.repository.ChargeRepository
 import com.monosubs.app.data.repository.ExchangeRateRepository
 import com.monosubs.app.data.repository.RemoveResult
+import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.SubStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,6 +33,9 @@ class DatabaseTest {
     private lateinit var charges: ChargeRepository
     private lateinit var subs: SubscriptionRepository
     private lateinit var categories: CategoryRepository
+    private lateinit var taxRepo: TaxRepository
+    private lateinit var settings: SettingsRepository
+    private lateinit var originalMain: String
 
     private val today = LocalDate.of(2026, 11, 23)
     private fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).toEpochDay()
@@ -39,12 +45,20 @@ class DatabaseTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .addCallback(DefaultData.seedCallback)
             .build()
-        charges = ChargeRepository(db, db.chargeDao(), db.subscriptionDao())
+        taxRepo = TaxRepository(db.taxDao())
+        settings = SettingsRepository(context)
+        // Estos tests tocan la moneda principal real: se fija en ARS y se restaura al final.
+        originalMain = runBlocking { settings.settings.first().mainCurrency }
+        runBlocking { settings.setMainCurrency("ARS") }
+        charges = ChargeRepository(db, db.chargeDao(), db.subscriptionDao(), taxRepo, settings)
         subs = SubscriptionRepository(db, db.subscriptionDao(), charges)
         categories = CategoryRepository(db.categoryDao())
     }
 
-    @After fun tearDown() = db.close()
+    @After fun tearDown() {
+        db.close()
+        runBlocking { settings.setMainCurrency(originalMain) }
+    }
 
     private fun sub(name: String = "Netflix", anchor: Long = day(2026, 9, 23), amount: Long = 999, categoryId: Long? = null) =
         SubscriptionEntity(name = name, amountCents = amount, currency = "USD", anchorDate = anchor, categoryId = categoryId)
@@ -158,5 +172,59 @@ class DatabaseTest {
         assertEquals(mapOf("USD" to 1_300_000_000L, "EUR" to 1_400_000_000L), rates.observeMicros().first())
         rates.remove("EUR")
         assertEquals(setOf("USD"), rates.observeMicros().first().keys)
+    }
+
+    // ---- Impuestos ----
+
+    private suspend fun addTaxes() {
+        taxRepo.save(TaxEntity(name = "IVA", basisPoints = 2_100))
+        taxRepo.save(TaxEntity(name = "Percepción", basisPoints = 3_000))
+    }
+
+    @Test fun losImpuestosSeSumanEntreSi() = runBlocking {
+        addTaxes()
+        assertEquals(5_100, taxRepo.totalBp())
+        assertEquals(5_100, taxRepo.observeTotalBp().first())
+    }
+
+    @Test fun conImpuestos_elCobroGuardaElTotalYElDesglose() = runBlocking {
+        addTaxes()
+        subs.save(sub(anchor = day(2026, 11, 23), amount = 1_000).copy(includeTaxes = true), today)
+        val charge = allCharges().single()
+        assertEquals(1_510L, charge.amountCents)
+        assertEquals(510L, charge.taxCents)
+    }
+
+    @Test fun sinElInterruptorNoSumaImpuestos() = runBlocking {
+        addTaxes()
+        subs.save(sub(anchor = day(2026, 11, 23), amount = 1_000), today)
+        val charge = allCharges().single()
+        assertEquals(1_000L, charge.amountCents)
+        assertEquals(0L, charge.taxCents)
+    }
+
+    @Test fun siLaMonedaPrincipalEsUsdNoSumaImpuestos() = runBlocking {
+        addTaxes()
+        settings.setMainCurrency("USD")
+        subs.save(sub(anchor = day(2026, 11, 23), amount = 1_000).copy(includeTaxes = true), today)
+        assertEquals(1_000L, allCharges().single().amountCents)
+    }
+
+    @Test fun unaSuscripcionEnOtraMonedaNoSumaImpuestos() = runBlocking {
+        addTaxes()
+        subs.save(sub(anchor = day(2026, 11, 23), amount = 1_000).copy(currency = "ARS", includeTaxes = true), today)
+        assertEquals(1_000L, allCharges().single().amountCents)
+    }
+
+    @Test fun cambiarLosImpuestosNoReescribeElHistorial() = runBlocking {
+        addTaxes()
+        subs.save(sub(anchor = day(2026, 11, 23), amount = 1_000).copy(includeTaxes = true), today)
+        val iva = db.taxDao().getAll().first { it.name == "IVA" }
+        taxRepo.save(iva.copy(basisPoints = 0))                   // el IVA se elimina de la cuenta
+        charges.materializeAll(today.plusMonths(1))
+
+        val byDate = allCharges().associate { it.date to it.amountCents }
+        assertEquals(1_510L, byDate[day(2026, 11, 23)])           // el cobro viejo conserva lo que se pagó
+        assertEquals(1_300L, byDate[day(2026, 12, 23)])           // el nuevo usa solo la percepción (30 %)
     }
 }

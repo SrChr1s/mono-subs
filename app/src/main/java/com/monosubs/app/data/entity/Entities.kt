@@ -1,13 +1,17 @@
 package com.monosubs.app.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.BillingInfo
 import com.monosubs.app.domain.Cycle
 import com.monosubs.app.domain.CycleUnit
 import com.monosubs.app.domain.SubStatus
+import com.monosubs.app.domain.TaxedAmount
+import com.monosubs.app.domain.applyTaxes
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -46,11 +50,16 @@ data class SubscriptionEntity(
     val trialEndDate: Long? = null,
     /** Días de anticipación del aviso propio; null usa el valor general de Ajustes. */
     val remindDaysBefore: Int? = null,
+    /** Suma los impuestos cargados en Ajustes (solo tiene efecto en USD; ver `taxesApply`). */
+    @ColumnInfo(defaultValue = "0") val includeTaxes: Boolean = false,
     val note: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val statusChangedAt: Long = System.currentTimeMillis(),
 ) {
     val cycle: Cycle get() = Cycle(cycleUnit, cycleEvery)
+
+    /** Lo que realmente se paga por ciclo: el precio más los impuestos si corresponde. */
+    fun taxed(totalBp: Int, main: String): TaxedAmount = applyTaxes(Amount(amountCents, currency), includeTaxes, totalBp, main)
 
     fun billingInfo() = BillingInfo(
         status = status,
@@ -77,8 +86,11 @@ data class ChargeEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val subscriptionId: Long,
     val date: Long,
+    /** Lo pagado en ese cobro, impuestos incluidos. */
     val amountCents: Long,
     val currency: String,
+    /** Cuánto de [amountCents] fueron impuestos (0 si no llevaba). */
+    @ColumnInfo(defaultValue = "0") val taxCents: Long = 0,
 )
 
 /** Tipo de cambio manual: cuántas millonésimas de moneda principal vale una unidad de [currency]. */
@@ -88,4 +100,13 @@ data class ExchangeRateEntity(
     @PrimaryKey val currency: String,
     val microsPerUnit: Long,
     val updatedAt: Long = System.currentTimeMillis(),
+)
+
+/** Un impuesto que se suma al precio de las suscripciones en USD; [basisPoints] son puntos básicos (2100 = 21 %). */
+@Serializable
+@Entity(tableName = "taxes")
+data class TaxEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val basisPoints: Int,
 )

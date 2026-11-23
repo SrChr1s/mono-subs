@@ -17,17 +17,17 @@ class BackupCsvTest {
     }
 
     @Test fun `el csv tiene encabezado y una fila por cobro`() {
-        val csv = BackupCsv.toCsv(listOf(CsvCharge(date, "Netflix", "Streaming", 1599, "USD")))
-        assertEquals("fecha,suscripcion,categoria,monto,moneda\n2026-11-05,Netflix,Streaming,15.99,USD\n", csv)
+        val csv = BackupCsv.toCsv(listOf(CsvCharge(date, "Netflix", "Streaming", 2415, 816, "USD")))
+        assertEquals("fecha,suscripcion,categoria,monto,impuestos,moneda\n2026-11-05,Netflix,Streaming,24.15,8.16,USD\n", csv)
     }
 
     @Test fun `sin cobros solo queda el encabezado`() {
-        assertEquals("fecha,suscripcion,categoria,monto,moneda\n", BackupCsv.toCsv(emptyList()))
+        assertEquals("fecha,suscripcion,categoria,monto,impuestos,moneda\n", BackupCsv.toCsv(emptyList()))
     }
 
     @Test fun `una suscripcion sin categoria deja el campo vacio`() {
-        val csv = BackupCsv.toCsv(listOf(CsvCharge(date, "Otra", null, 100, "ARS")))
-        assertEquals("2026-11-05,Otra,,1.00,ARS", csv.lines()[1])
+        val csv = BackupCsv.toCsv(listOf(CsvCharge(date, "Otra", null, 100, 0, "ARS")))
+        assertEquals("2026-11-05,Otra,,1.00,0.00,ARS", csv.lines()[1])
     }
 
     @Test fun `escapa comas, comillas y saltos de linea`() {

@@ -12,6 +12,7 @@ import com.monosubs.app.data.entity.CategoryEntity
 import com.monosubs.app.data.entity.ChargeEntity
 import com.monosubs.app.data.entity.ExchangeRateEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
+import com.monosubs.app.data.entity.TaxEntity
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.domain.CycleUnit
 import com.monosubs.app.domain.SubStatus
@@ -52,15 +53,16 @@ class BackupTest {
     }
 
     private suspend fun seedSource(): Triple<CategoryEntity, SubscriptionEntity, ChargeEntity> {
+        source.taxDao().insertAll(listOf(TaxEntity(id = 3, name = "IVA", basisPoints = 2_100)))
         val category = CategoryEntity(id = 100, name = "Mi categoría, con \"comillas\"", iconKey = "tv", colorArgb = 0xFF112233)
         source.categoryDao().insert(category)
         val sub = SubscriptionEntity(
             id = 7, name = "Netflix", amountCents = 1599, currency = "USD", cycleUnit = CycleUnit.MONTH, cycleEvery = 1,
             anchorDate = day(2026, 9, 23), categoryId = 100, status = SubStatus.CANCELLED, trialEndDate = day(2026, 9, 23),
-            remindDaysBefore = 3, note = "nota", createdAt = 1L, statusChangedAt = 2L,
+            remindDaysBefore = 3, includeTaxes = true, note = "nota", createdAt = 1L, statusChangedAt = 2L,
         )
         source.subscriptionDao().insert(sub)
-        val charge = ChargeEntity(id = 9, subscriptionId = 7, date = day(2026, 10, 23), amountCents = 1599, currency = "USD")
+        val charge = ChargeEntity(id = 9, subscriptionId = 7, date = day(2026, 10, 23), amountCents = 1935, currency = "USD", taxCents = 336)
         source.chargeDao().insertAll(listOf(charge))
         source.exchangeRateDao().upsert(ExchangeRateEntity("USD", 1_250_500_000, updatedAt = 5L))
         return Triple(category, sub, charge)
@@ -80,6 +82,7 @@ class BackupTest {
         assertEquals(listOf(sub), target.subscriptionDao().getAll())
         assertEquals(listOf(charge), target.chargeDao().getAll())
         assertEquals(listOf(ExchangeRateEntity("USD", 1_250_500_000, updatedAt = 5L)), target.exchangeRateDao().getAll())
+        assertEquals(listOf(TaxEntity(3, "IVA", 2_100)), target.taxDao().getAll())
         assertEquals("EUR", settings.settings.first().mainCurrency)
     }
 
@@ -123,7 +126,17 @@ class BackupTest {
         BackupManager(context, source, settings).exportCsv(Uri.fromFile(csv))
         val lines = csv.readLines()
         csv.delete()
-        assertEquals("fecha,suscripcion,categoria,monto,moneda", lines[0])
-        assertEquals("2026-10-23,Netflix,\"Mi categoría, con \"\"comillas\"\"\",15.99,USD", lines[1])
+        assertEquals("fecha,suscripcion,categoria,monto,impuestos,moneda", lines[0])
+        assertEquals("2026-10-23,Netflix,\"Mi categoría, con \"\"comillas\"\"\",19.35,3.36,USD", lines[1])
+    }
+
+    @Test fun unBackupDeLaVersion1SinImpuestosSeSigueRestaurando() = runBlocking {
+        file.writeText("""{"version":1,"exportedAt":1,"categories":[{"id":1,"name":"A","iconKey":"tv","colorArgb":1}],"subscriptions":[{"id":1,"name":"Viejo","amountCents":999,"currency":"USD","anchorDate":20000}],"charges":[{"subscriptionId":1,"date":20000,"amountCents":999,"currency":"USD"}],"exchangeRates":[]}""")
+        BackupManager(context, target, settings).importJson(Uri.fromFile(file))
+        val sub = target.subscriptionDao().getAll().single()
+        assertEquals("Viejo", sub.name)
+        assertEquals(false, sub.includeTaxes)
+        assertEquals(0L, target.chargeDao().getAll().single().taxCents)
+        assertTrue(target.taxDao().getAll().isEmpty())
     }
 }
