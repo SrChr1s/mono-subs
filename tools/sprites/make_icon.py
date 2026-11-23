@@ -4,10 +4,10 @@
 Salidas (en app/src/main/res/drawable-nodpi):
   ic_launcher_foreground.png   capa de primer plano del ícono adaptativo (108dp @ xxxhdpi)
   ic_launcher_monochrome.png   capa monocromática (themed icons)
-  splash_logo.webp             logo circular para el splash (Android 12+)
+  splash_logo.webp             logo circular para el splash (Android 12+); solo si se pasa --splash
 y assets/brand/play_store_icon_512.png (ícono completo para la ficha de Play Store).
 
-Uso: python make_icon.py [--icon RUTA] [--splash RUTA]
+Uso: python make_icon.py --icon RUTA [--splash RUTA]
 Requiere: pillow, numpy
 """
 import argparse
@@ -19,8 +19,6 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
 BRAND = ROOT / "assets" / "brand"
-DEFAULT_ICON = ROOT / "assets" / "ElevenLabs_image_seedream-5-5_vamos a generar_2026-11-17T17_00_54.png"
-DEFAULT_SPLASH = ROOT / "assets" / "ElevenLabs_image_seedream-5-5_vamos a generar_2026-11-17T17_00_55.png"
 
 CANVAS = 432            # 108dp @ xxxhdpi
 SAFE_FRACTION = 0.58    # ancho del logo respecto del lienzo (zona segura = 66/108 = 0.61; la silueta no es un cuadrado)
@@ -55,8 +53,8 @@ def centered(img: Image.Image, canvas: int) -> Image.Image:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--icon", type=Path, default=DEFAULT_ICON)
-    ap.add_argument("--splash", type=Path, default=DEFAULT_SPLASH)
+    ap.add_argument("--icon", type=Path, required=True, help="PNG con alfa del logo del launcher")
+    ap.add_argument("--splash", type=Path, help="PNG con alfa del logo circular del splash; si falta, el splash no se toca")
     args = ap.parse_args()
     RES.mkdir(parents=True, exist_ok=True)
     BRAND.mkdir(parents=True, exist_ok=True)
@@ -80,16 +78,17 @@ def main() -> None:
     store.convert("RGB").save(BRAND / "play_store_icon_512.png")
 
     # --- Splash: el círculo del logo ocupa 2/3 del lienzo para que el recorte del sistema no lo corte ---
-    circle = trim(Image.open(args.splash).convert("RGBA"))
-    side = 768
-    centered(fit(circle, round(side * SPLASH_CIRCLE)), side).save(RES / "splash_logo.webp", "WEBP", quality=92, method=6)
+    if args.splash:
+        circle = trim(Image.open(args.splash).convert("RGBA"))
+        side = 768
+        centered(fit(circle, round(side * SPLASH_CIRCLE)), side).save(RES / "splash_logo.webp", "WEBP", quality=92, method=6)
 
     # Vista previa con máscara circular (zona segura) para revisar el encuadre.
     prev = Image.new("RGBA", (CANVAS, CANVAS), ICON_BG + (255,))
     prev.alpha_composite(fg)
     ImageDraw.Draw(prev).ellipse([(CANVAS - 288) // 2] * 2 + [(CANVAS + 288) // 2] * 2, outline=(255, 0, 0, 255), width=2)
     prev.convert("RGB").save(BRAND / "_preview_safe_zone.png")
-    print("ic_launcher_foreground.png, ic_launcher_monochrome.png, splash_logo.webp, brand/play_store_icon_512.png")
+    print("ic_launcher_foreground.png, ic_launcher_monochrome.png, brand/play_store_icon_512.png" + (", splash_logo.webp" if args.splash else ""))
 
 
 if __name__ == "__main__":
