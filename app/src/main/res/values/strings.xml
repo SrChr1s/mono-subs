@@ -153,6 +153,20 @@
     <string name="mascot_backup_restored">¡Todo recuperado!</string>
 
     <!-- Impuestos -->
+    <string name="taxes_title">Impuestos en USD</string>
+    <string name="taxes_hint">Cargá cada impuesto con su porcentaje. Se suman entre sí y se aplican sobre el precio de las suscripciones en USD que tengan activado «Sumar impuestos».</string>
+    <string name="taxes_empty">Todavía no cargaste ningún impuesto.</string>
+    <string name="taxes_total">Total</string>
+    <string name="taxes_not_applied">No se aplican: tu moneda principal es USD.</string>
+    <string name="new_tax">Nuevo impuesto</string>
+    <string name="edit_tax">Editar impuesto</string>
+    <string name="tax_name">Nombre (IVA, percepción…)</string>
+    <string name="tax_percent">Porcentaje</string>
+    <string name="invalid_percent">Ingresá un porcentaje entre 0,01 y 1000</string>
+    <string name="add_taxes">Sumar impuestos</string>
+    <string name="add_taxes_none">Todavía no cargaste impuestos: agregalos en Ajustes → Impuestos en USD.</string>
+    <string name="add_taxes_preview">%1$s de impuestos: pagás %2$s en total</string>
+    <string name="add_taxes_preview_no_amount">%1$s de impuestos sobre el precio</string>
     <string name="with_taxes_short">con imp.</string>
     <string name="price_plus_taxes">%1$s + %2$s de impuestos</string>
     <string name="includes_taxes">incluye %1$s de impuestos</string>

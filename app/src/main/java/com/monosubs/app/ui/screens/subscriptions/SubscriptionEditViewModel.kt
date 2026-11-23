@@ -14,14 +14,19 @@ import com.monosubs.app.data.entity.SubscriptionEntity
 import com.monosubs.app.data.repository.CategoryRepository
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.domain.CycleUnit
 import com.monosubs.app.domain.MonoMood
+import com.monosubs.app.domain.TAXED_CURRENCY
+import com.monosubs.app.domain.taxesApply
+import com.monosubs.app.domain.withTaxes
 import com.monosubs.app.ui.navigation.SubscriptionEdit
 import com.monosubs.app.util.Money
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -36,6 +41,7 @@ class SubscriptionEditViewModel @Inject constructor(
     private val subscriptions: SubscriptionRepository,
     categoryRepository: CategoryRepository,
     settingsRepository: SettingsRepository,
+    taxRepository: TaxRepository,
     private val mascot: MascotEventBus,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<SubscriptionEdit>()
@@ -54,6 +60,8 @@ class SubscriptionEditViewModel @Inject constructor(
     var trial by mutableStateOf(false)
     var trialEnd by mutableStateOf(LocalDate.now().plusDays(DEFAULT_TRIAL_DAYS))
     var categoryId by mutableStateOf<Long?>(null)
+    /** Una suscripción nueva arranca sumando impuestos (solo tiene efecto si es en USD). */
+    var includeTaxes by mutableStateOf(true)
     var note by mutableStateOf("")
     /** null = usar la anticipación general de Ajustes. */
     var remindDaysBefore by mutableStateOf<Int?>(null)
@@ -67,6 +75,17 @@ class SubscriptionEditViewModel @Inject constructor(
         private set
 
     private var original: SubscriptionEntity? = null
+
+    /** Moneda principal y suma de impuestos cargados: para saber si el interruptor aplica y mostrar el total. */
+    val mainCurrency: StateFlow<String> =
+        settingsRepository.settings.map { it.mainCurrency }.stateIn(viewModelScope, SharingStarted.Eagerly, "ARS")
+    val taxTotalBp: StateFlow<Int> = taxRepository.observeTotalBp().stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    /** El interruptor de impuestos solo aparece en las suscripciones en USD (y con otra moneda principal). */
+    val taxesApplicable: Boolean get() = taxesApply(currency, mainCurrency.value)
+
+    /** Precio con impuestos para la vista previa; null si todavía no hay un monto válido. */
+    val taxedPreviewCents: Long? get() = amountCents?.let { withTaxes(it, taxTotalBp.value).total }
 
     init {
         viewModelScope.launch {
@@ -83,6 +102,7 @@ class SubscriptionEditViewModel @Inject constructor(
                     existing.trialEndDate?.let { trial = true; trialEnd = LocalDate.ofEpochDay(it) }
                     categoryId = existing.categoryId
                     note = existing.note
+                    includeTaxes = existing.includeTaxes
                     remindDaysBefore = existing.remindDaysBefore
                 }
                 isEditing -> finished = true // la suscripción ya no existe
@@ -128,6 +148,7 @@ class SubscriptionEditViewModel @Inject constructor(
                     trialEndDate = if (trial) trialEnd.toEpochDay() else null,
                     note = note.trim(),
                     remindDaysBefore = remindDaysBefore,
+                    includeTaxes = includeTaxes && currency == TAXED_CURRENCY,
                 ),
             )
             if (!isEditing) mascot.emit(MonoMood.CELEBRATE, R.string.mascot_sub_added)

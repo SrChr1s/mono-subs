@@ -62,6 +62,7 @@ import com.monosubs.app.ui.navigation.Settings
 import com.monosubs.app.ui.navigation.Stats
 import com.monosubs.app.ui.navigation.SubscriptionDetail
 import com.monosubs.app.ui.navigation.SubscriptionEdit
+import com.monosubs.app.ui.navigation.Taxes
 import com.monosubs.app.ui.navigation.Subscriptions
 import com.monosubs.app.ui.navigation.isTab
 import com.monosubs.app.ui.navigation.monoEnter
@@ -73,6 +74,7 @@ import com.monosubs.app.ui.screens.onboarding.OnboardingScreen
 import com.monosubs.app.ui.screens.settings.CategoriesScreen
 import com.monosubs.app.ui.screens.settings.ExchangeRatesScreen
 import com.monosubs.app.ui.screens.settings.SettingsScreen
+import com.monosubs.app.ui.screens.settings.TaxesScreen
 import com.monosubs.app.ui.screens.stats.StatsScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
@@ -170,10 +172,12 @@ fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
                         SettingsScreen(
                             onOpenRates = { navController.navigate(ExchangeRates) },
                             onOpenCategories = { navController.navigate(Categories) },
+                            onOpenTaxes = { navController.navigate(Taxes) },
                         )
                     }
                 }
                 composable<Categories> { CategoriesScreen(onBack = { navController.popBackStack() }) }
+                composable<Taxes> { TaxesScreen(onBack = { navController.popBackStack() }) }
             }
 
             AnimatedVisibility(

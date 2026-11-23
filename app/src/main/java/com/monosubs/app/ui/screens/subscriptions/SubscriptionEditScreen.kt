@@ -43,6 +43,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monosubs.app.R
 import com.monosubs.app.domain.CycleUnit
+import com.monosubs.app.domain.taxesApply
 import com.monosubs.app.ui.components.AmountField
 import com.monosubs.app.ui.components.CategoryGrid
 import com.monosubs.app.ui.components.DatePickerField
@@ -51,6 +52,7 @@ import com.monosubs.app.ui.components.RemindOptions
 import com.monosubs.app.ui.components.cycleUnitLabel
 import com.monosubs.app.ui.components.remindLabel
 import com.monosubs.app.util.Money
+import com.monosubs.app.util.Percent
 import com.monosubs.app.util.SupportedCurrencies
 
 private data class CyclePreset(val labelRes: Int, val unit: CycleUnit, val every: Int)
@@ -123,6 +125,26 @@ fun SubscriptionEditScreen(onClose: () -> Unit, viewModel: SubscriptionEditViewM
                 onSelect = { viewModel.currency = it },
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            val mainCurrency by viewModel.mainCurrency.collectAsStateWithLifecycle()
+            val taxTotalBp by viewModel.taxTotalBp.collectAsStateWithLifecycle()
+            if (taxesApply(viewModel.currency, mainCurrency)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.add_taxes), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Switch(checked = viewModel.includeTaxes, onCheckedChange = { viewModel.includeTaxes = it })
+                    }
+                    if (taxTotalBp == 0) {
+                        HintText(stringResource(R.string.add_taxes_none))
+                    } else if (viewModel.includeTaxes) {
+                        val total = viewModel.taxedPreviewCents
+                        HintText(
+                            if (total == null) stringResource(R.string.add_taxes_preview_no_amount, Percent.format(taxTotalBp))
+                            else stringResource(R.string.add_taxes_preview, Percent.format(taxTotalBp), Money.format(total, viewModel.currency)),
+                        )
+                    }
+                }
+            }
 
             SectionLabel(stringResource(R.string.billing_cycle))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

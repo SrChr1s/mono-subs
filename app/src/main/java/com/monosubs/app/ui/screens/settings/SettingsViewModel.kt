@@ -10,6 +10,7 @@ import com.monosubs.app.data.backup.InvalidBackupException
 import com.monosubs.app.data.repository.AppSettings
 import com.monosubs.app.data.repository.ExchangeRateRepository
 import com.monosubs.app.data.repository.SettingsRepository
+import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.data.repository.ThemeMode
 import com.monosubs.app.domain.MonoMood
 import com.monosubs.app.work.ReminderScheduler
@@ -28,12 +29,17 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val rates: ExchangeRateRepository,
+    taxes: TaxRepository,
     private val backup: BackupManager,
     private val scheduler: ReminderScheduler,
     private val mascot: MascotEventBus,
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> =
         repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
+
+    /** Suma de los impuestos cargados, en puntos básicos (para mostrarla en la fila de Ajustes). */
+    val taxTotalBp: StateFlow<Int> =
+        taxes.observeTotalBp().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /** Si hay cotizaciones cargadas: cambiar la moneda principal las invalida y hay que avisarlo. */
     val hasRates: StateFlow<Boolean> =

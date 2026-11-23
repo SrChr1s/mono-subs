@@ -54,11 +54,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monosubs.app.R
 import com.monosubs.app.data.repository.ThemeMode
 import com.monosubs.app.domain.MonoMood
+import com.monosubs.app.domain.TAXED_CURRENCY
 import com.monosubs.app.ui.components.DropdownField
 import com.monosubs.app.ui.components.MonoMascot
 import com.monosubs.app.ui.components.RemindOptions
 import com.monosubs.app.ui.components.SectionTitle
 import com.monosubs.app.ui.components.remindLabel
+import com.monosubs.app.util.Percent
 import com.monosubs.app.util.SupportedCurrencies
 import com.monosubs.app.work.canPostNotifications
 import java.time.LocalDate
@@ -68,10 +70,12 @@ import java.time.LocalDate
 fun SettingsScreen(
     onOpenRates: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenTaxes: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val hasRates by viewModel.hasRates.collectAsStateWithLifecycle()
+    val taxTotalBp by viewModel.taxTotalBp.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -136,6 +140,17 @@ fun SettingsScreen(
                 headlineContent = { Text(stringResource(R.string.rates_title)) },
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                 modifier = Modifier.clickable(onClick = onOpenRates),
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.taxes_title)) },
+                supportingContent = if (settings.mainCurrency == TAXED_CURRENCY) ({ Text(stringResource(R.string.taxes_not_applied)) }) else null,
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (taxTotalBp > 0) Text(Percent.format(taxTotalBp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.clickable(onClick = onOpenTaxes),
             )
 
             SectionTitle(stringResource(R.string.reminders_section))
