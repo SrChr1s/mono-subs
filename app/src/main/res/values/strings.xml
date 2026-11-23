@@ -73,6 +73,35 @@
     <string name="paused_since">Pausada desde %1$s</string>
     <string name="cancelled_on">Cancelada el %1$s</string>
 
+    <!-- Inicio -->
+    <string name="home_monthly">Pagás por mes</string>
+    <string name="home_yearly">≈ %1$s al año</string>
+    <plurals name="active_count">
+        <item quantity="one">%1$d suscripción activa</item>
+        <item quantity="other">%1$d suscripciones activas</item>
+    </plurals>
+    <string name="missing_rate_message">Falta la cotización de %1$s: esas suscripciones no están sumadas en el total.</string>
+    <string name="load_rate">Cargar cotización</string>
+    <string name="trial_ending">La prueba de %1$s termina %2$s</string>
+    <string name="by_category">Por categoría</string>
+    <string name="upcoming_30">Próximos 30 días</string>
+    <string name="no_upcoming">No hay cobros en los próximos 30 días.</string>
+    <string name="home_empty_title">Todavía no cargaste suscripciones</string>
+    <string name="home_empty_message">Agregá la primera y te muestro cuánto te cuestan por mes y por año.</string>
+
+    <!-- Tipos de cambio -->
+    <string name="rates_title">Tipos de cambio</string>
+    <string name="rates_hint">Cargá cuánto vale cada moneda en %1$s para sumar todo en un solo total. Los cobros en %1$s no necesitan cotización.</string>
+    <string name="rate_label">1 %1$s =</string>
+    <string name="rate_invalid">Número inválido</string>
+    <string name="rates_empty">Todavía no usás otras monedas: cuando cargues una suscripción en otra moneda, la cotización se pide acá.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">¡Hola! Soy el Mono</string>
+    <string name="onboarding_subtitle">Te ayudo a no perderle el rastro a tus suscripciones: cuánto pagás por mes, qué se cobra pronto y qué conviene dar de baja.</string>
+    <string name="onboarding_currency">Moneda principal</string>
+    <string name="onboarding_currency_hint">En esta moneda se muestran los totales. Cada suscripción puede cobrarse en otra.</string>
+
     <!-- Detalle -->
     <string name="status">Estado</string>
     <string name="status_active">Activa</string>

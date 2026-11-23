@@ -1,10 +1,14 @@
 package com.monosubs.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,7 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +63,38 @@ fun MoneyText(
         style = style.tabular(fontWeight),
         fontWeight = fontWeight,
     )
+}
+
+/** Monto protagonista: la parte entera grande y los centavos más chicos. */
+@Composable
+fun HeroMoney(cents: Long, currency: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    val text = Money.format(cents, currency)
+    val comma = text.lastIndexOf(',')
+    val annotated: AnnotatedString = buildAnnotatedString {
+        if (comma < 0) {
+            append(text)
+        } else {
+            append(text.substring(0, comma))
+            withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium)) { append(text.substring(comma)) }
+        }
+    }
+    Text(
+        annotated,
+        modifier = modifier,
+        color = color,
+        maxLines = 1,
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+/** Barra horizontal rellena hasta [ratio] (0..1). */
+@Composable
+fun LinearBar(ratio: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) {
+    val shape = RoundedCornerShape(height / 2)
+    Box(modifier = modifier.fillMaxWidth().height(height).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        Box(Modifier.fillMaxWidth(ratio.coerceIn(0f, 1f)).height(height).clip(shape).background(color))
+    }
 }
 
 @Composable

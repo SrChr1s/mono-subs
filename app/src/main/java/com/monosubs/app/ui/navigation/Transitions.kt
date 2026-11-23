@@ -30,7 +30,7 @@ fun NavBackStackEntry.isTab(): Boolean = destination.run {
     hasRoute(Home::class) || hasRoute(Subscriptions::class) || hasRoute(Stats::class) || hasRoute(Settings::class)
 }
 
-private fun NavBackStackEntry.isDetail(): Boolean = !isTab()
+private fun NavBackStackEntry.isDetail(): Boolean = !isTab() && !destination.hasRoute(Onboarding::class)
 
 private val AnimatedContentTransitionScope<NavBackStackEntry>.isPush: Boolean
     get() = initialState.isDetail() || targetState.isDetail()

@@ -34,8 +34,13 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             MonoSubsTheme(darkTheme = dark, dynamicColor = current.dynamicColor) {
-                MonoApp(mascotEvents = appViewModel.mascotEvents)
+                // La pantalla inicial se decide una sola vez: onboarding si es el primer arranque.
+                MonoApp(onboardingDone = startOnboardingDone(current.onboardingDone), mascotEvents = appViewModel.mascotEvents)
             }
         }
     }
+
+    private var startDecision: Boolean? = null
+
+    private fun startOnboardingDone(current: Boolean): Boolean = startDecision ?: current.also { startDecision = it }
 }

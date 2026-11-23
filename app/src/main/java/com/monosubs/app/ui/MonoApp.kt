@@ -49,7 +49,9 @@ import com.monosubs.app.data.MascotEventBus
 import com.monosubs.app.domain.MonoMood
 import com.monosubs.app.ui.components.MonoMascot
 import com.monosubs.app.ui.components.PlaceholderScreen
+import com.monosubs.app.ui.navigation.ExchangeRates
 import com.monosubs.app.ui.navigation.Home
+import com.monosubs.app.ui.navigation.Onboarding
 import com.monosubs.app.ui.navigation.Settings
 import com.monosubs.app.ui.navigation.Stats
 import com.monosubs.app.ui.navigation.SubscriptionDetail
@@ -60,6 +62,9 @@ import com.monosubs.app.ui.navigation.monoEnter
 import com.monosubs.app.ui.navigation.monoExit
 import com.monosubs.app.ui.navigation.monoPopEnter
 import com.monosubs.app.ui.navigation.monoPopExit
+import com.monosubs.app.ui.screens.home.HomeScreen
+import com.monosubs.app.ui.screens.onboarding.OnboardingScreen
+import com.monosubs.app.ui.screens.settings.ExchangeRatesScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionDetailScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionEditScreen
 import com.monosubs.app.ui.screens.subscriptions.SubscriptionsScreen
@@ -76,7 +81,7 @@ private val topLevelDestinations = listOf(
 )
 
 @Composable
-fun MonoApp(mascotEvents: MascotEventBus) {
+fun MonoApp(onboardingDone: Boolean, mascotEvents: MascotEventBus) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
@@ -97,17 +102,27 @@ fun MonoApp(mascotEvents: MascotEventBus) {
         Box(Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
-                startDestination = Home,
+                startDestination = if (onboardingDone) Home else Onboarding,
                 enterTransition = { monoEnter() },
                 exitTransition = { monoExit() },
                 popEnterTransition = { monoPopEnter() },
                 popExitTransition = { monoPopExit() },
             ) {
+                composable<Onboarding> {
+                    OnboardingScreen(onFinished = {
+                        navController.navigate(Home) { popUpTo<Onboarding> { inclusive = true } }
+                    })
+                }
                 composable<Home> {
                     Box(Modifier.padding(bottom = barHeight)) {
-                        PlaceholderScreen(stringResource(R.string.home_title), stringResource(R.string.placeholder_message), MonoMood.WAVE)
+                        HomeScreen(
+                            onOpenSubscription = { navController.navigate(SubscriptionDetail(it)) },
+                            onAddSubscription = { navController.navigate(SubscriptionEdit()) },
+                            onOpenRates = { navController.navigate(ExchangeRates) },
+                        )
                     }
                 }
+                composable<ExchangeRates> { ExchangeRatesScreen(onBack = { navController.popBackStack() }) }
                 composable<Subscriptions> {
                     Box(Modifier.padding(bottom = barHeight)) {
                         SubscriptionsScreen(
