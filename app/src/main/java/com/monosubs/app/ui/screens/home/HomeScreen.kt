@@ -33,6 +33,7 @@ import com.monosubs.app.R
 import com.monosubs.app.domain.MonoMood
 import com.monosubs.app.domain.MonthProgress
 import com.monosubs.app.ui.components.EmptyState
+import com.monosubs.app.ui.components.EquivalentText
 import com.monosubs.app.ui.components.HeroMoney
 import com.monosubs.app.ui.components.IconAvatar
 import com.monosubs.app.ui.components.LinearBar
@@ -132,7 +133,10 @@ fun HomeScreen(
                     ) {
                         IconAvatar(categoryIcon(charge.category?.iconKey), Color(charge.category?.colorArgb ?: 0xFF90A4AE), size = 36.dp)
                         Text(charge.sub.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        MoneyText(charge.amountCents, charge.sub.currency, fontWeight = FontWeight.SemiBold)
+                        Column(horizontalAlignment = Alignment.End) {
+                            MoneyText(charge.amountCents, charge.sub.currency, fontWeight = FontWeight.SemiBold)
+                            EquivalentText(charge.amountCents, charge.sub.currency)
+                        }
                     }
                 }
             }

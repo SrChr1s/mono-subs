@@ -42,6 +42,7 @@ import com.monosubs.app.R
 import com.monosubs.app.domain.MonoMood
 import com.monosubs.app.domain.SubStatus
 import com.monosubs.app.ui.components.EmptyState
+import com.monosubs.app.ui.components.EquivalentText
 import com.monosubs.app.ui.components.IconAvatar
 import com.monosubs.app.ui.components.ListDivider
 import com.monosubs.app.ui.components.MoneyText
@@ -153,6 +154,7 @@ private fun SubscriptionRow(item: SubItem, onClick: () -> Unit, modifier: Modifi
         }
         Column(horizontalAlignment = Alignment.End) {
             MoneyText(item.amountCents, sub.currency, fontWeight = FontWeight.SemiBold)
+            EquivalentText(item.amountCents, sub.currency)
             Text(listOfNotNull(cycleLabel(sub.cycle), stringResource(R.string.with_taxes_short).takeIf { item.taxed }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

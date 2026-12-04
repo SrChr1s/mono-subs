@@ -44,10 +44,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monosubs.app.R
 import com.monosubs.app.domain.CycleUnit
 import com.monosubs.app.domain.taxesApply
+import com.monosubs.app.domain.withTaxes
 import com.monosubs.app.ui.components.AmountField
 import com.monosubs.app.ui.components.CategoryGrid
 import com.monosubs.app.ui.components.DatePickerField
 import com.monosubs.app.ui.components.DropdownField
+import com.monosubs.app.ui.components.equivalentLabel
 import com.monosubs.app.ui.components.RemindOptions
 import com.monosubs.app.ui.components.cycleUnitLabel
 import com.monosubs.app.ui.components.remindLabel
@@ -145,6 +147,12 @@ fun SubscriptionEditScreen(onClose: () -> Unit, viewModel: SubscriptionEditViewM
                     }
                 }
             }
+
+            // Lo que se va a pagar (con impuestos si corresponde) pasado a la moneda principal.
+            val payable = viewModel.amountCents?.let {
+                if (taxesApply(viewModel.currency, mainCurrency) && viewModel.includeTaxes) withTaxes(it, taxTotalBp).total else it
+            }
+            payable?.let { equivalentLabel(it, viewModel.currency) }?.let { HintText(it) }
 
             SectionLabel(stringResource(R.string.billing_cycle))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

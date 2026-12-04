@@ -45,12 +45,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monosubs.app.R
 import com.monosubs.app.domain.SubStatus
 import com.monosubs.app.ui.components.DatePickerDialogFor
+import com.monosubs.app.ui.components.EquivalentText
 import com.monosubs.app.ui.components.IconAvatar
 import com.monosubs.app.ui.components.ListDivider
 import com.monosubs.app.ui.components.MoneyText
 import com.monosubs.app.ui.components.SectionTitle
 import com.monosubs.app.ui.components.categoryIcon
 import com.monosubs.app.ui.components.cycleLabel
+import com.monosubs.app.ui.components.equivalentLabel
 import com.monosubs.app.ui.components.statusLabel
 import com.monosubs.app.util.Money
 import com.monosubs.app.util.relativeLabel
@@ -111,6 +113,7 @@ fun SubscriptionDetailScreen(
                     IconAvatar(categoryIcon(detail.category?.iconKey), Color(detail.category?.colorArgb ?: 0xFF90A4AE), size = 56.dp)
                     Column {
                         MoneyText(detail.taxed.total, sub.currency, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        EquivalentText(detail.taxed.total, sub.currency, style = MaterialTheme.typography.bodyMedium)
                         Text(cycleLabel(sub.cycle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (detail.taxed.tax > 0) {
                             Text(
@@ -131,6 +134,7 @@ fun SubscriptionDetailScreen(
                 InfoRow(
                     stringResource(R.string.monthly_equivalent),
                     stringResource(R.string.per_month, Money.format(detail.monthly.cents, detail.monthly.currency)),
+                    extra = equivalentLabel(detail.monthly.cents, detail.monthly.currency),
                 )
                 if (sub.note.isNotBlank()) InfoRow(stringResource(R.string.note), sub.note)
                 ListDivider()
@@ -219,9 +223,12 @@ private fun ActionBar(status: SubStatus, onPause: () -> Unit, onCancel: () -> Un
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoRow(label: String, value: String, extra: String? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 16.dp))
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 16.dp)) {
+            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            if (extra != null) Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

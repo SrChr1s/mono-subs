@@ -175,6 +175,8 @@
     <string name="price_plus_taxes">%1$s + %2$s de impuestos</string>
     <string name="includes_taxes">incluye %1$s de impuestos</string>
 
+    <string name="equivalent_to">≈ %1$s</string>
+
     <!-- Estadísticas -->
     <string name="stats_paid_title">Pagaste en %1$d meses</string>
     <string name="stats_by_month">Por mes</string>
