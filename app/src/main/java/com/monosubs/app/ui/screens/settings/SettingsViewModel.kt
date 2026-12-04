@@ -9,6 +9,7 @@ import com.monosubs.app.data.backup.BackupManager
 import com.monosubs.app.data.backup.InvalidBackupException
 import com.monosubs.app.data.repository.AppSettings
 import com.monosubs.app.data.repository.ExchangeRateRepository
+import com.monosubs.app.data.repository.ExchangeRateSyncer
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.TaxRepository
 import com.monosubs.app.data.repository.ThemeMode
@@ -19,7 +20,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -29,6 +29,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val rates: ExchangeRateRepository,
+    private val rateSyncer: ExchangeRateSyncer,
     taxes: TaxRepository,
     private val backup: BackupManager,
     private val scheduler: ReminderScheduler,
@@ -40,10 +41,6 @@ class SettingsViewModel @Inject constructor(
     /** Suma de los impuestos cargados, en puntos básicos (para mostrarla en la fila de Ajustes). */
     val taxTotalBp: StateFlow<Int> =
         taxes.observeTotalBp().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
-
-    /** Si hay cotizaciones cargadas: cambiar la moneda principal las invalida y hay que avisarlo. */
-    val hasRates: StateFlow<Boolean> =
-        rates.observeMicros().map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Mensajes de resultado para el snackbar: recurso de texto o mensaje de error ya armado. */
     private val _messages = Channel<Message>(Channel.BUFFERED)
@@ -57,8 +54,10 @@ class SettingsViewModel @Inject constructor(
     fun setMainCurrency(code: String) = viewModelScope.launch {
         if (code == settings.value.mainCurrency) return@launch
         // Las cotizaciones valen respecto de la moneda anterior: dejarlas daría totales silenciosamente mal.
+        // Se borran y se vuelven a bajar ya expresadas en la nueva.
         rates.clear()
         repository.setMainCurrency(code)
+        rateSyncer.refreshInBackground()
     }
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }

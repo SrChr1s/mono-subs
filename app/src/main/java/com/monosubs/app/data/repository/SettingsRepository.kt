@@ -5,9 +5,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.monosubs.app.domain.DEFAULT_USD_RATE_TYPE
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -19,7 +21,7 @@ import javax.inject.Singleton
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
-    /** Moneda en la que se muestran los totales; el resto se convierte con los tipos de cambio manuales. */
+    /** Moneda en la que se muestran los totales; el resto se convierte con las cotizaciones de la API. */
     val mainCurrency: String = "ARS",
     val onboardingDone: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -30,6 +32,10 @@ data class AppSettings(
     val defaultRemindDaysBefore: Int = 1,
     /** Hora del día (0–23) a la que llega el aviso. */
     val reminderHour: Int = 9,
+    /** Qué dólar usar para pasar a la moneda principal (la `casa` de DolarApi: oficial, blue, tarjeta...). */
+    val usdRateType: String = DEFAULT_USD_RATE_TYPE,
+    /** Cuándo se bajaron las cotizaciones por última vez (epoch ms); 0 = nunca. */
+    val ratesSyncedAt: Long = 0,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -44,6 +50,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val remindersEnabled = booleanPreferencesKey("reminders_enabled")
         val defaultRemindDaysBefore = intPreferencesKey("default_remind_days_before")
         val reminderHour = intPreferencesKey("reminder_hour")
+        val usdRateType = stringPreferencesKey("usd_rate_type")
+        val ratesSyncedAt = longPreferencesKey("rates_synced_at")
         val sentReminders = stringSetPreferencesKey("sent_reminders")
     }
 
@@ -53,6 +61,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setOnboardingDone(done: Boolean) = context.dataStore.edit { it[Keys.onboardingDone] = done }
     suspend fun setThemeMode(mode: ThemeMode) = context.dataStore.edit { it[Keys.themeMode] = mode.name }
     suspend fun setDynamicColor(enabled: Boolean) = context.dataStore.edit { it[Keys.dynamicColor] = enabled }
+
+    suspend fun setUsdRateType(type: String) = context.dataStore.edit { it[Keys.usdRateType] = type }
+    suspend fun setRatesSyncedAt(millis: Long) = context.dataStore.edit { it[Keys.ratesSyncedAt] = millis }
 
     suspend fun setRemindersEnabled(enabled: Boolean) = context.dataStore.edit { it[Keys.remindersEnabled] = enabled }
     suspend fun setDefaultRemindDaysBefore(days: Int) = context.dataStore.edit { it[Keys.defaultRemindDaysBefore] = days.coerceIn(0, 30) }
@@ -79,5 +90,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         remindersEnabled = this[Keys.remindersEnabled] ?: true,
         defaultRemindDaysBefore = this[Keys.defaultRemindDaysBefore] ?: 1,
         reminderHour = this[Keys.reminderHour] ?: 9,
+        usdRateType = this[Keys.usdRateType] ?: DEFAULT_USD_RATE_TYPE,
+        ratesSyncedAt = this[Keys.ratesSyncedAt] ?: 0,
     )
 }

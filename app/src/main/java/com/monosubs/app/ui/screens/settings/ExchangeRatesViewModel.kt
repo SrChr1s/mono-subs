@@ -1,67 +1,74 @@
 package com.monosubs.app.ui.screens.settings
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monosubs.app.data.repository.ExchangeRateRepository
+import com.monosubs.app.data.repository.ExchangeRateSyncer
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
-import com.monosubs.app.util.RateFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** [micros] es null mientras no haya cotización de [currency]. */
+data class RateRow(val currency: String, val micros: Long?)
+
+data class RatesUiState(
+    val main: String,
+    val usdType: String,
+    /** El tipo de dólar solo importa si alguna suscripción está en USD. */
+    val showUsdType: Boolean,
+    val rows: List<RateRow>,
+    /** epoch ms de la última actualización; 0 = nunca. */
+    val syncedAt: Long,
+)
+
 @HiltViewModel
 class ExchangeRatesViewModel @Inject constructor(
-    private val rates: ExchangeRateRepository,
+    rates: ExchangeRateRepository,
     subscriptions: SubscriptionRepository,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
+    private val syncer: ExchangeRateSyncer,
 ) : ViewModel() {
-    var main by mutableStateOf("")
+    /** null = todavía cargando. */
+    val ui: StateFlow<RatesUiState?> = combine(rates.observeMicros(), settings.settings, subscriptions.observeAll()) { micros, current, subs ->
+        // Se listan las monedas que usa alguna suscripción: son las que hace falta convertir.
+        val currencies = subs.map { it.currency }.filter { it != current.mainCurrency }.distinct().sorted()
+        RatesUiState(
+            main = current.mainCurrency,
+            usdType = current.usdRateType,
+            showUsdType = "USD" in currencies,
+            rows = currencies.map { RateRow(it, micros[it]) },
+            syncedAt = current.ratesSyncedAt,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    var refreshing by mutableStateOf(false)
         private set
-    /** Monedas que hay que cotizar: las que usa alguna suscripción (o ya tenían cotización), menos la principal. */
-    var currencies by mutableStateOf<List<String>>(emptyList())
-        private set
-    /** Texto editable por moneda (ej. "1250,5"). */
-    val texts = mutableStateMapOf<String, String>()
-    var loading by mutableStateOf(true)
-        private set
-    var showErrors by mutableStateOf(false)
-        private set
-    var finished by mutableStateOf(false)
+    /** La última actualización manual no se pudo hacer (sin conexión o la API no respondió). */
+    var failed by mutableStateOf(false)
         private set
 
-    init {
+    fun refresh() {
+        if (refreshing) return
         viewModelScope.launch {
-            val stored = rates.observeMicros().first()
-            main = settings.settings.first().mainCurrency
-            currencies = (subscriptions.observeAll().first().map { it.currency } + stored.keys).distinct().filter { it != main }.sorted()
-            currencies.forEach { texts[it] = stored[it]?.let(RateFormat::formatMicros).orEmpty() }
-            loading = false
+            refreshing = true
+            failed = !syncer.refresh()
+            refreshing = false
         }
     }
 
-    /** Vacío significa "sin cotización" (se borra la guardada); un texto inválido bloquea el guardado. */
-    fun isInvalid(currency: String): Boolean {
-        val text = texts[currency].orEmpty()
-        return text.isNotBlank() && RateFormat.parseMicros(text) == null
-    }
-
-    fun save() {
-        if (currencies.any(::isInvalid)) {
-            showErrors = true
-            return
-        }
+    fun selectUsdType(type: String) {
         viewModelScope.launch {
-            currencies.forEach { currency ->
-                val micros = RateFormat.parseMicros(texts[currency].orEmpty())
-                if (micros != null) rates.set(currency, micros) else rates.remove(currency)
-            }
-            finished = true
+            settings.setUsdRateType(type)
+            refresh()
         }
     }
 }

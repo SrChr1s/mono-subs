@@ -74,13 +74,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val hasRates by viewModel.hasRates.collectAsStateWithLifecycle()
     val taxTotalBp by viewModel.taxTotalBp.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val resources = LocalResources.current
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
-    var pendingCurrency by remember { mutableStateOf<String?>(null) }
 
     // Con los avisos activos pero las notificaciones bloqueadas no llegaría nada: se muestra y se ofrece arreglarlo.
     var canNotify by remember { mutableStateOf(context.canPostNotifications()) }
@@ -119,13 +117,7 @@ fun SettingsScreen(
                 SupportedCurrencies.forEach { code ->
                     FilterChip(
                         selected = settings.mainCurrency == code,
-                        onClick = {
-                            when {
-                                code == settings.mainCurrency -> Unit
-                                hasRates -> pendingCurrency = code
-                                else -> viewModel.setMainCurrency(code)
-                            }
-                        },
+                        onClick = { viewModel.setMainCurrency(code) },
                         label = { Text(code) },
                     )
                 }
@@ -273,15 +265,6 @@ fun SettingsScreen(
         )
     }
 
-    pendingCurrency?.let { code ->
-        AlertDialog(
-            onDismissRequest = { pendingCurrency = null },
-            title = { Text(stringResource(R.string.change_currency_title)) },
-            text = { Text(stringResource(R.string.change_currency_message, settings.mainCurrency, code)) },
-            confirmButton = { TextButton(onClick = { pendingCurrency = null; viewModel.setMainCurrency(code) }) { Text(stringResource(R.string.change)) } },
-            dismissButton = { TextButton(onClick = { pendingCurrency = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 private fun openNotificationSettings(context: Context) {

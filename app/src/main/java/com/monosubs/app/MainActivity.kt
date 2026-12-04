@@ -40,6 +40,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        appViewModel.refreshRatesIfStale()
+    }
+
     private var startDecision: Boolean? = null
 
     private fun startOnboardingDone(current: Boolean): Boolean = startDecision ?: current.also { startDecision = it }

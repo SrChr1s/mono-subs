@@ -88,7 +88,7 @@
     </plurals>
     <string name="month_already_paid">Ya pagaste %1$s</string>
     <string name="missing_rate_message">Falta la cotización de %1$s: esas suscripciones no están sumadas en el total.</string>
-    <string name="load_rate">Cargar cotización</string>
+    <string name="load_rate">Ver cotizaciones</string>
     <string name="trial_ending">La prueba de %1$s termina %2$s</string>
     <string name="by_category">Por categoría</string>
     <string name="upcoming_30">Próximos 30 días</string>
@@ -120,9 +120,6 @@
 
     <!-- Ajustes -->
     <string name="main_currency_note">En esta moneda se muestran los totales.</string>
-    <string name="change_currency_title">¿Cambiar la moneda principal?</string>
-    <string name="change_currency_message">Las cotizaciones que cargaste están expresadas en %1$s, así que se borran y vas a tener que cargarlas de nuevo en %2$s.</string>
-    <string name="change">Cambiar</string>
     <string name="reminders_section">Avisos</string>
     <string name="remind_advance">Anticipación</string>
     <string name="remind_hour">Hora del aviso</string>
@@ -196,10 +193,24 @@
 
     <!-- Tipos de cambio -->
     <string name="rates_title">Tipos de cambio</string>
-    <string name="rates_hint">Cargá cuánto vale cada moneda en %1$s para sumar todo en un solo total. Los cobros en %1$s no necesitan cotización.</string>
+    <string name="rates_hint">Las cotizaciones se bajan solas de DolarApi y del BCRA para pasar todo a %1$s. Los cobros en %1$s no necesitan cotización.</string>
     <string name="rate_label">1 %1$s =</string>
-    <string name="rate_invalid">Número inválido</string>
-    <string name="rates_empty">Todavía no usás otras monedas: cuando cargues una suscripción en otra moneda, la cotización se pide acá.</string>
+    <string name="rate_missing">Sin cotización</string>
+    <string name="usd_rate_type">Qué dólar usar</string>
+    <string name="usd_type_oficial">Oficial</string>
+    <string name="usd_type_mayorista">Mayorista</string>
+    <string name="usd_type_bolsa">MEP</string>
+    <string name="usd_type_ccl">CCL</string>
+    <string name="usd_type_blue">Blue</string>
+    <string name="usd_type_cripto">Cripto</string>
+    <string name="usd_type_tarjeta">Tarjeta</string>
+    <string name="usd_rate_card_note">El dólar tarjeta ya incluye percepciones: si lo elegís, no actives «Sumar impuestos» o se cuentan dos veces.</string>
+    <string name="rates_updated">Actualizado %1$s</string>
+    <string name="rates_never_updated">Todavía no se actualizaron.</string>
+    <string name="rates_update_failed">No se pudo actualizar. Revisá la conexión y probá de nuevo.</string>
+    <string name="rates_refresh">Actualizar ahora</string>
+    <string name="rates_source">Fuente: dolarapi.com y api.bcra.gob.ar. Para el dólar se usa el precio de venta.</string>
+    <string name="rates_empty">Todavía no usás otras monedas: cuando cargues una suscripción en otra moneda, la cotización aparece acá.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">¡Hola! Soy el Mono</string>
