@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.monosubs.app.data.entity.CategoryEntity
 import com.monosubs.app.data.entity.SubscriptionEntity
 import com.monosubs.app.data.repository.CategoryRepository
+import com.monosubs.app.data.entity.ChargeEntity
+import com.monosubs.app.data.repository.ChargeRepository
 import com.monosubs.app.data.repository.ExchangeRateRepository
 import com.monosubs.app.data.repository.SettingsRepository
 import com.monosubs.app.data.repository.SubscriptionRepository
@@ -13,8 +15,10 @@ import com.monosubs.app.domain.Amount
 import com.monosubs.app.domain.Rates
 import com.monosubs.app.domain.SubStatus
 import com.monosubs.app.domain.SummaryItem
+import com.monosubs.app.domain.MonthProgress
 import com.monosubs.app.domain.billingAnchor
 import com.monosubs.app.domain.chargesBetween
+import com.monosubs.app.domain.monthProgress
 import com.monosubs.app.domain.percentages
 import com.monosubs.app.domain.summarize
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,28 +51,44 @@ data class HomeUiState(
     val categories: List<CategoryRow>,
     val upcoming: List<UpcomingGroup>,
     val trials: List<TrialEnding>,
+    /** Lo que ya se pagó y lo que falta pagar del mes en curso. */
+    val month: MonthProgress,
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     subscriptions: SubscriptionRepository,
     categories: CategoryRepository,
+    charges: ChargeRepository,
     exchangeRates: ExchangeRateRepository,
     settings: SettingsRepository,
     taxes: TaxRepository,
 ) : ViewModel() {
     /** null = todavía cargando (así no se muestra un "$ 0" falso al abrir). */
-    val uiState: StateFlow<HomeUiState?> = combine(
-        subscriptions.observeAll(),
-        categories.observeAll(),
+    /** Cotizaciones y porcentaje de impuestos: lo que hace falta para pasar un precio a lo que realmente se paga. */
+    private val money = combine(
         exchangeRates.observeMicros(),
         settings.settings.map { it.mainCurrency }.distinctUntilChanged(),
         taxes.observeTotalBp(),
-    ) { subs, cats, micros, main, taxBp ->
-        build(subs.filter { it.status == SubStatus.ACTIVE }, cats, Rates(main, micros), taxBp, LocalDate.now())
+    ) { micros, main, taxBp -> Rates(main, micros) to taxBp }
+
+    val uiState: StateFlow<HomeUiState?> = combine(
+        subscriptions.observeAll(),
+        categories.observeAll(),
+        charges.observeAll(),
+        money,
+    ) { subs, cats, history, (rates, taxBp) ->
+        build(subs.filter { it.status == SubStatus.ACTIVE }, cats, history, rates, taxBp, LocalDate.now())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun build(active: List<SubscriptionEntity>, cats: List<CategoryEntity>, rates: Rates, taxBp: Int, today: LocalDate): HomeUiState {
+    private fun build(
+        active: List<SubscriptionEntity>,
+        cats: List<CategoryEntity>,
+        history: List<ChargeEntity>,
+        rates: Rates,
+        taxBp: Int,
+        today: LocalDate,
+    ): HomeUiState {
         val categoryById = cats.associateBy { it.id }
         val summary = summarize(active.map { SummaryItem(Amount(it.taxed(taxBp, rates.main).total, it.currency), it.cycle, it.categoryId) }, rates)
         val percents = percentages(summary.byCategory.map { it.monthlyCents })
@@ -87,6 +107,19 @@ class HomeViewModel @Inject constructor(
             .mapNotNull { sub -> sub.trialEndDate?.let(LocalDate::ofEpochDay)?.takeIf { it in today..today.plusDays(TRIAL_WARNING_DAYS) }?.let { TrialEnding(sub, it) } }
             .sortedBy { it.endsOn }
 
+        // Lo pagado: cobros registrados de los días ya pasados del mes. Lo que falta: de hoy (inclusive,
+        // todavía no se dio por pagado) al último día del mes, proyectado con las suscripciones activas.
+        val monthStart = today.withDayOfMonth(1)
+        val monthEnd = today.withDayOfMonth(today.lengthOfMonth())
+        val paid = history
+            .filter { it.date >= monthStart.toEpochDay() && it.date < today.toEpochDay() }
+            .map { Amount(it.amountCents, it.currency) }
+        val remaining = active.flatMap { sub ->
+            val info = sub.billingInfo()
+            val total = Amount(sub.taxed(taxBp, rates.main).total, sub.currency)
+            chargesBetween(info.billingAnchor(), info.cycle, today, monthEnd).map { total }
+        }
+
         return HomeUiState(
             mainCurrency = rates.main,
             activeCount = active.size,
@@ -96,6 +129,7 @@ class HomeViewModel @Inject constructor(
             categories = summary.byCategory.mapIndexed { i, t -> CategoryRow(t.categoryId?.let(categoryById::get), t.monthlyCents, percents[i]) },
             upcoming = upcoming,
             trials = trials,
+            month = monthProgress(paid, remaining, rates),
         )
     }
 }

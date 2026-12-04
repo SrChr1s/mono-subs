@@ -80,6 +80,13 @@
         <item quantity="one">%1$d suscripción activa</item>
         <item quantity="other">%1$d suscripciones activas</item>
     </plurals>
+    <string name="month_remaining">Te falta pagar este mes</string>
+    <string name="month_nothing_left">No te falta pagar nada más este mes</string>
+    <plurals name="month_pending_charges">
+        <item quantity="one">%1$d cobro pendiente</item>
+        <item quantity="other">%1$d cobros pendientes</item>
+    </plurals>
+    <string name="month_already_paid">Ya pagaste %1$s</string>
     <string name="missing_rate_message">Falta la cotización de %1$s: esas suscripciones no están sumadas en el total.</string>
     <string name="load_rate">Cargar cotización</string>
     <string name="trial_ending">La prueba de %1$s termina %2$s</string>

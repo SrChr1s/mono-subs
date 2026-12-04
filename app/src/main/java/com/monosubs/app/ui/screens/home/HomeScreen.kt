@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monosubs.app.R
 import com.monosubs.app.domain.MonoMood
+import com.monosubs.app.domain.MonthProgress
 import com.monosubs.app.ui.components.EmptyState
 import com.monosubs.app.ui.components.HeroMoney
 import com.monosubs.app.ui.components.IconAvatar
@@ -86,6 +87,7 @@ fun HomeScreen(
                     )
                 }
             }
+            item { MonthRemaining(ui.month, ui.mainCurrency) }
             if (ui.missingCurrencies.isNotEmpty()) {
                 item {
                     NoticeCard(
@@ -135,6 +137,33 @@ fun HomeScreen(
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+/** «Te falta pagar este mes»: lo que queda por cobrarse hasta fin de mes y lo que ya se pagó. */
+@Composable
+private fun MonthRemaining(month: MonthProgress, currency: String) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (month.remainingCount == 0) {
+                Text(stringResource(R.string.month_nothing_left), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            } else {
+                Text(stringResource(R.string.month_remaining), style = MaterialTheme.typography.labelLarge)
+                MoneyText(month.remainingCents, currency, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    pluralStringResource(R.plurals.month_pending_charges, month.remainingCount, month.remainingCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (month.paidCents > 0) {
+                Text(stringResource(R.string.month_already_paid, Money.format(month.paidCents, currency)), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
